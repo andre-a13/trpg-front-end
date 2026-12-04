@@ -1,4 +1,37 @@
 {
+  "sylvaeQuiver": {
+    "title": "Sylvae’s Quiver",
+    "rules": "Follow the draw order. You can set one arrow aside and fire it without advancing the draw.",
+    "draw": "Six-arrow draw",
+    "nextArrow": "Next: {{arrow}}",
+    "reserve": "Reserve",
+    "emptyReserve": "Empty",
+    "shoot": "Fire next arrow",
+    "save": "Set aside",
+    "shootReserve": "Fire reserved arrow",
+    "saved": "Arrow set aside: {{arrow}}.",
+    "shot": "Arrow fired: {{arrow}}.",
+    "storageError": "This browser cannot keep the draw after closing.",
+    "legend": "Effects of the four arrows",
+    "arrows": {
+      "ours": {
+        "name": "Bear",
+        "effect": "Stuns a foe or lands a heavy, thunderous blunt impact."
+      },
+      "loup": {
+        "name": "Wolf",
+        "effect": "Tears like a bite and causes bleeding."
+      },
+      "chouette": {
+        "name": "Owl",
+        "effect": "Pierces the sky and illuminates dark corners."
+      },
+      "vipere": {
+        "name": "Viper",
+        "effect": "Poisons and incapacitates the target."
+      }
+    }
+  },
   "lightBook": {
     "title": "Holy Book",
     "knownWords": "Known words",

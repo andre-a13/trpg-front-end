@@ -300,3 +300,55 @@ it("preserves a legacy character slug in the return from character tools", () =>
   expect(characterToolReturn(search, false, "light-book")).toBe(`${sheet}#light-book`);
   expect(characterToolReturn(search, false, "deck", "Éclat ancien")).toBe(`${sheet}#deck`);
 });
+
+it("plays and saves Sylvae’s six-arrow draw from the character sheet", async () => {
+  api.getCharacter.mockResolvedValue(new Character({
+    ...heroData, slug: "sylvae", name: "Sylvae",
+    hearthstomancer: { configured: false, enabled: false },
+  }));
+  api.book.mockResolvedValue(null);
+  const key = "trpg-sylvae-quiver:v1:1:1";
+  localStorage.setItem(key, JSON.stringify({
+    draw: ["ours", "vipere", "vipere", "loup", "chouette", "ours"], next: 0, reserve: null,
+  }));
+  const firstView = render(<MemoryRouter initialEntries={["/sylvae"]}><AppRoutes /></MemoryRouter>);
+  fireEvent.click(await screen.findByRole("link", { name: "Carquois de Sylvae" }));
+  await waitFor(() => expect(document.activeElement).toHaveAttribute("id", "sylvae-quiver"));
+
+  const quiver = within(document.getElementById("sylvae-quiver")!);
+  const next = () => quiver.getByRole("list", { name: "Tirage des six flèches" }).querySelector('[aria-current="step"]');
+  const reserveArrow = () => quiver.getByRole("button", { name: "Mettre en réserve" });
+  expect(next()).toHaveTextContent("1Ours");
+  fireEvent.click(reserveArrow());
+  expect(next()).toHaveTextContent("2Vipère");
+  expect(reserveArrow()).toBeDisabled();
+  fireEvent.click(quiver.getByRole("button", { name: "Tirer la réserve" }));
+  expect(next()).toHaveTextContent("2Vipère");
+  expect(quiver.getByRole("status")).toHaveTextContent("Flèche tirée : Ours.");
+  fireEvent.click(reserveArrow());
+  for (let i = 0; i < 4; i++) fireEvent.click(quiver.getByRole("button", { name: "Tirer la prochaine" }));
+  expect(next()).toHaveTextContent(/^1/);
+  const saved = JSON.parse(localStorage.getItem(key)!);
+  expect(saved).toMatchObject({ next: 0, reserve: "vipere" });
+  expect(saved.draw).toHaveLength(6);
+
+  firstView.unmount();
+  visit("/characters/sylvae");
+  const restored = await screen.findByRole("button", { name: "Tirer la réserve" });
+  expect(restored).toBeEnabled();
+  expect(screen.getByText("Prochaine : " + i18n.t("sylvaeQuiver.arrows." + saved.draw[0] + ".name"))).toBeVisible();
+});
+
+it("does not display the quiver on other characters or to a non-owner player", async () => {
+  const ordinaryView = render(<MemoryRouter initialEntries={["/characters/aria"]}><AppRoutes /></MemoryRouter>);
+  await screen.findByRole("heading", { name: "Aria" });
+  expect(screen.queryByRole("link", { name: "Carquois de Sylvae" })).not.toBeInTheDocument();
+  ordinaryView.unmount();
+
+  api.getCharacter.mockResolvedValue(new Character({
+    ...heroData, name: "Sylvae", slug: "sylvae", ownerUserId: 99,
+  }));
+  visit("/sylvae");
+  await screen.findByRole("heading", { name: "Sylvae" });
+  expect(screen.queryByRole("link", { name: "Carquois de Sylvae" })).not.toBeInTheDocument();
+});

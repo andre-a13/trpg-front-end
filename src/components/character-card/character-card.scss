@@ -334,7 +334,7 @@
 
 .ccard-workbench {
     position: relative;
-    min-height: max(200vh, var(--light-book-bottom, 0px));
+    min-height: max(200vh, var(--sheet-extra-module-bottom, 0px));
     height: 100%;
     overflow: hidden;
     border: 1px solid rgba(255, 255, 255, .1);

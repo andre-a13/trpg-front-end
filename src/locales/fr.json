@@ -1,4 +1,37 @@
 {
+  "sylvaeQuiver": {
+    "title": "Carquois de Sylvae",
+    "rules": "Suis l’ordre du tirage. Tu peux mettre une flèche de côté et la tirer sans avancer dans la série.",
+    "draw": "Tirage des six flèches",
+    "nextArrow": "Prochaine : {{arrow}}",
+    "reserve": "Réserve",
+    "emptyReserve": "Vide",
+    "shoot": "Tirer la prochaine",
+    "save": "Mettre en réserve",
+    "shootReserve": "Tirer la réserve",
+    "saved": "Flèche mise en réserve : {{arrow}}.",
+    "shot": "Flèche tirée : {{arrow}}.",
+    "storageError": "Le navigateur ne peut pas conserver le tirage après fermeture.",
+    "legend": "Effets des quatre flèches",
+    "arrows": {
+      "ours": {
+        "name": "Ours",
+        "effect": "Assomme un adversaire ou produit un puissant impact contondant et bruyant."
+      },
+      "loup": {
+        "name": "Loup",
+        "effect": "Déchire comme une morsure et provoque un saignement."
+      },
+      "chouette": {
+        "name": "Chouette",
+        "effect": "Transperce les cieux et illumine les coins sombres."
+      },
+      "vipere": {
+        "name": "Vipère",
+        "effect": "Empoisonne la cible et l’incapacite."
+      }
+    }
+  },
   "lightBook": {
     "title": "Livre saint",
     "knownWords": "Mots connus",

@@ -1,0 +1,97 @@
+.sylvae-quiver {
+  display: grid;
+  gap: .65rem;
+  color: #281d36;
+  line-height: 1.35;
+  padding: .5rem;
+  container-type: inline-size;
+
+  p { margin: 0; }
+
+  &__caption { font-size: .85rem; }
+
+  &__draw {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: .35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: grid;
+      justify-items: center;
+      gap: .1rem;
+      padding: .28rem .12rem;
+      border: 1px solid #6f578b;
+      border-radius: .45rem;
+      background: #281c39;
+      color: #faf3ff;
+      font-size: .7rem;
+    }
+
+    [aria-current="step"] {
+      outline: 2px solid #674386;
+      outline-offset: 2px;
+      background: #53376c;
+    }
+
+    img { width: min(100%, 2.4rem); aspect-ratio: 1; }
+
+    .sylvae-quiver__spent {
+      opacity: .7;
+      text-decoration: line-through;
+    }
+  }
+
+  &__summary {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: .5rem;
+    font-size: .86rem;
+  }
+
+  &__reserve {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    img { width: 1.4rem; border-radius: .2rem; background: #281c39; }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+
+    button {
+      min-height: 2.4rem;
+      padding: .3rem .6rem;
+      border: 1px solid #634b81;
+      border-radius: .45rem;
+      background: #f0e5f5;
+      color: #281d36;
+      font: inherit;
+      font-size: .82rem;
+      cursor: pointer;
+
+      &:first-child { color: #fff; background: #513367; }
+      &:disabled { opacity: .55; cursor: default; }
+      &:focus-visible { outline: 2px solid #513367; outline-offset: 2px; }
+    }
+  }
+
+  &__status { font-size: .85rem; font-weight: 600; }
+  &__status:empty { display: none; }
+
+  &__legend {
+    font-size: .85rem;
+    summary { cursor: pointer; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; align-items: center; gap: .4rem; margin-block: .35rem; }
+    img { width: 1.8rem; border-radius: .25rem; background: #281c39; }
+  }
+}
+
+@container (max-width: 325px) {
+  .sylvae-quiver__draw { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

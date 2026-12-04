@@ -25,6 +25,8 @@ import Modal, { type ModalHandle } from "../ui/modal/Modal";
 import inventoryTableService from "../../services/inventory-table.service";
 import DeckModule from "../hearthstone-deck/DeckModule";
 import InventionsModule from "../inventions/InventionsModule";
+import SylvaeQuiver from "../sylvae-quiver/SylvaeQuiver";
+import { QUIVER_ID, SYLVAE_SLUG } from "../sylvae-quiver/quiver";
 import LightBookModule from "../light-book/LightBookModule";
 import type { LightBookResponse } from "../../api/generated/types.gen";
 
@@ -32,6 +34,7 @@ interface CharacterCardProps {
     character: Character;
     sheetHref: string;
     lightBook: LightBookResponse | null;
+    quiverViewer?: number | null;
     portraitUrl?: string;
     className?: string;
     refresh: () => void;
@@ -44,6 +47,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
     character,
     sheetHref,
     lightBook,
+    quiverViewer = null,
     className,
     portraitUrl,
     refresh,
@@ -76,8 +80,14 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
         resetLayout,
     } = useCharacterSheetLayout(character.slug, categoryModuleIds);
     const lightBookLayout = layout["light-book"];
-    const workbenchStyle = lightBook
-        ? { "--light-book-bottom": `${lightBookLayout.y + lightBookLayout.height + 16}px` } as React.CSSProperties
+    const quiverLayout = layout[QUIVER_ID];
+    const showQuiver = character.slug === SYLVAE_SLUG && quiverViewer !== null;
+    const moduleBottom = Math.max(
+        lightBook ? lightBookLayout.y + lightBookLayout.height + 16 : 0,
+        showQuiver ? quiverLayout.y + quiverLayout.height + 16 : 0,
+    );
+    const workbenchStyle = moduleBottom
+        ? { "--sheet-extra-module-bottom": moduleBottom + "px" } as React.CSSProperties
         : undefined;
     const {
         stats,
@@ -304,6 +314,12 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
                         onMoveSecondarySkill={moveSecondarySkill}
                     />
                 </SheetModule>
+
+                {showQuiver && quiverViewer !== null && (
+                    <SheetModule id={QUIVER_ID} title={t("sylvaeQuiver.title")} layout={quiverLayout} {...moduleControls}>
+                        <SylvaeQuiver key={character.id + ":" + quiverViewer} characterId={character.id} viewerId={quiverViewer} />
+                    </SheetModule>
+                )}
 
                 <SheetModule id="inventory" title={t("characterCard.modules.inventory")} layout={layout.inventory} {...moduleControls}>
                     <Inventory slug={character.slug} items={character.inventory ?? []} gold={character.gold} refresh={refresh} saveStatus={saveStatus} editable={canEdit} />

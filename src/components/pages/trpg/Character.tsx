@@ -7,6 +7,7 @@ import { useAuth } from "../../../auth/useAuth";
 import characterService from "../../../services/character.service";
 import CharacterCard from "../../character-card/CharacterCard";
 import useCharacterLightBook from "../../light-book/useCharacterLightBook";
+import { QUIVER_ID, SYLVAE_SLUG } from "../../sylvae-quiver/quiver";
 import PageNavigation from "../../navigation/PageNavigation";
 import { characterParent, characterPath, withOrigin } from "../../navigation/navigationPaths";
 import "./character.scss";
@@ -89,7 +90,10 @@ export default function CharacterPage({ presetSlug, portraitUrl }: Props) {
     : null;
   const canOpenForge = toolViewer !== null && visibleCharacter?.hearthstomancer.enabled === true;
   const { book: lightBook, retry: retryLightBook } = useCharacterLightBook(visibleCharacter?.slug ?? null, toolViewer);
-  const moduleHash = hash === "#deck" || (hash === "#light-book" && lightBook) ? hash : null;
+  const quiverViewer = visibleCharacter?.slug === SYLVAE_SLUG ? toolViewer : null;
+  const quiverHash = "#" + QUIVER_ID;
+  const moduleHash = hash === "#deck" || (hash === "#light-book" && lightBook)
+    || (hash === quiverHash && quiverViewer !== null) ? hash : null;
 
   useEffect(() => {
     if (!visibleCharacter || !moduleHash) return;
@@ -109,6 +113,7 @@ export default function CharacterPage({ presetSlug, portraitUrl }: Props) {
 
   return (<>
     <PageNavigation to={backTo} label={t(backLabel)}>
+      {quiverViewer !== null && <Link to={{ search, hash: quiverHash }}>{t("sylvaeQuiver.title")}</Link>}
       {lightBook && <Link to={withOrigin("/light-words", sheetHref)}>{t("lightBook.catalogue.title")}</Link>}
       {retryLightBook && (
         <button type="button" className="trpg-page-nav__retry" onClick={retryLightBook}>
@@ -156,6 +161,7 @@ export default function CharacterPage({ presetSlug, portraitUrl }: Props) {
           character={visibleCharacter}
           sheetHref={sheetHref}
           lightBook={lightBook}
+          quiverViewer={quiverViewer}
           canEdit={canEdit}
           designMode={isDesignMode}
           onToggleDesignMode={() => setIsDesignMode((value) => !value)}
