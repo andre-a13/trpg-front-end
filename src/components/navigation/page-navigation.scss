@@ -45,3 +45,15 @@
   a:focus-visible,
   &__retry:focus-visible { outline: 2px solid #e1c992; outline-offset: 1px; }
 }
+
+@media (max-width: 700px) {
+  .trpg-page-nav:has(.trpg-page-nav__label) {
+    flex-wrap: nowrap;
+    gap: 4px;
+
+    a, .trpg-page-nav__actions { min-inline-size: 0; }
+    a svg { flex: none; }
+    .trpg-page-nav__actions { flex-wrap: nowrap; max-inline-size: 50%; }
+    .trpg-page-nav__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  }
+}

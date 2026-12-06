@@ -14,7 +14,8 @@ const api = vi.hoisted(() => ({
   login: vi.fn(), logout: vi.fn(), register: vi.fn(), setManage: vi.fn(),
   getCharacter: vi.fn(), listCharacters: vi.fn(), createCharacter: vi.fn(),
   teams: vi.fn(), team: vi.fn(), createTeam: vi.fn(), deck: vi.fn(), book: vi.fn(), words: vi.fn(),
-  accounts: vi.fn(), inventions: vi.fn(), bookSettings: vi.fn(),
+  accounts: vi.fn(), inventions: vi.fn(), updateAccount: vi.fn(), setSlots: vi.fn(), unlockWord: vi.fn(),
+  getQuiver: vi.fn(), quiverAction: vi.fn(), toggleQuiver: vi.fn(),
 }));
 
 vi.mock("./auth/useAuth", () => ({ useAuth: () => ({
@@ -27,9 +28,10 @@ vi.mock("./admin/useAdminControls", () => ({ useAdminControls: () => ({
 vi.mock("./services/character.service", () => ({ default: { getBySlug: api.getCharacter, list: api.listCharacters, listAll: api.listCharacters, create: api.createCharacter } }));
 vi.mock("./services/team.service", () => ({ default: { list: api.teams, getByUuid: api.team, create: api.createTeam } }));
 vi.mock("./services/hearthstone-deck.service", () => ({ default: { getDeck: api.deck } }));
-vi.mock("./services/light-book.service", () => ({ default: { get: api.book, listWords: api.words, listSettings: api.bookSettings } }));
-vi.mock("./services/account.service", () => ({ default: { list: api.accounts } }));
+vi.mock("./services/light-book.service", () => ({ default: { get: api.book, listWords: api.words, setSlots: api.setSlots, unlockWord: api.unlockWord } }));
+vi.mock("./services/account.service", () => ({ default: { list: api.accounts, update: api.updateAccount } }));
 vi.mock("./services/invention.service", () => ({ default: { list: api.inventions } }));
+vi.mock("./services/quiver.service", () => ({ default: { get: api.getQuiver, applyAction: api.quiverAction, setEnabled: api.toggleQuiver } }));
 vi.mock("./api/generated/sdk.gen", async (importOriginal) => ({
   ...await importOriginal<typeof import("./api/generated/sdk.gen")>(),
   systemHealth: vi.fn().mockResolvedValue({ data: { ok: true } }),
@@ -77,7 +79,7 @@ beforeEach(async () => {
   api.words.mockResolvedValue([dawn]);
   api.accounts.mockResolvedValue([]);
   api.inventions.mockResolvedValue([]);
-  api.bookSettings.mockResolvedValue({});
+  sessionStorage.clear();
   await i18n.changeLanguage("fr");
 });
 
@@ -97,6 +99,119 @@ it("returns from the selected word to the exact character module and the origina
   fireEvent.click(pageLink("Retour à la compagnie"));
   expect(await screen.findByRole("heading", { name: company.name })).toBeVisible();
   expect(screen.getByTestId("route")).toHaveTextContent(`/teams/${company.uuid}`);
+});
+
+it("opens Sylvae’s movable quiver and plays the displayed queue in order", async () => {
+  api.getCharacter.mockResolvedValue(new Character({ ...heroData, slug: "sylvae", name: "Sylvae", quiverEnabled: true }));
+  api.getQuiver.mockResolvedValue({ arrows: ["bear", "viper", "viper", "wolf", "owl", "bear"], reserved: null, lastShot: null, revision: 0 });
+  api.quiverAction.mockResolvedValue({ arrows: ["viper", "viper", "wolf", "owl", "bear"], reserved: "bear", lastShot: null, revision: 1 });
+  visit("/sylvae");
+  const queue = await screen.findByRole("list", { name: i18n.t("quiver.draw") });
+  expect(within(queue).getAllByRole("listitem").map((arrow) => arrow.textContent)).toEqual([
+    "Ours", "Vipère", "Vipère", "Loup", "Chouette", "Ours",
+  ]);
+  fireEvent.click(pageLink(i18n.t("quiver.title")));
+  await waitFor(() => expect(document.activeElement).toHaveAttribute("id", "quiver"));
+  const reserveArrow = () => screen.getByRole("button", { name: i18n.t("quiver.reserveNext") });
+  const shootReserve = () => screen.getByRole("button", { name: i18n.t("quiver.shootReserved") });
+  expect(shootReserve()).toBeDisabled();
+  fireEvent.click(reserveArrow());
+  await waitFor(() => expect(shootReserve()).toBeEnabled());
+  expect(api.quiverAction).toHaveBeenCalledWith("sylvae", { action: "reserve_next", revision: 0 });
+  expect(within(queue).getAllByRole("listitem")[0]).toHaveTextContent("Vipère");
+  expect(reserveArrow()).toBeDisabled();
+});
+
+it("lets the MJ enable and disable the quiver of another character from the dashboard", async () => {
+  api.user = admin;
+  api.manage = true;
+  let quiverEnabled = false;
+  const getHero = () => new Character({ ...heroData, quiverEnabled });
+  api.listCharacters.mockImplementation(async () => [getHero()]);
+  api.getCharacter.mockImplementation(async () => getHero());
+  api.getQuiver.mockResolvedValue({ arrows: ["owl"], reserved: null, lastShot: null, revision: 5 });
+  api.toggleQuiver.mockImplementation(async (_slug: string, enabled: boolean) => {
+    quiverEnabled = enabled;
+    return { enabled };
+  });
+  const toggleButton = () => screen.findByRole("button", {
+    name: i18n.t("quiver.settings.activationFor", { name: hero.name }),
+  });
+  const openSheet = async () => {
+    fireEvent.click(await screen.findByRole("link", { name: i18n.t("dashboard.workspace.openSheet") }));
+    await screen.findByRole("heading", { name: hero.name });
+  };
+
+  visit("/dashboard?q=Aria");
+  const button = await toggleButton();
+  expect(button).toHaveAttribute("aria-pressed", "false");
+  fireEvent.click(button);
+  await waitFor(() => expect(button).toHaveAttribute("aria-pressed", "true"));
+  expect(api.toggleQuiver).toHaveBeenLastCalledWith(hero.slug, true);
+  await openSheet();
+  fireEvent.click(pageLink(i18n.t("quiver.title")));
+  expect(await screen.findByRole("list", { name: i18n.t("quiver.draw") })).toBeVisible();
+  expect(api.getQuiver).toHaveBeenCalledWith(hero.slug, expect.any(AbortSignal));
+
+  fireEvent.click(pageLink(i18n.t("navigation.backToDashboard")));
+  expect(await screen.findByRole("searchbox")).toHaveValue("Aria");
+  const active = await toggleButton();
+  expect(active).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(active);
+  await waitFor(() => expect(active).toHaveAttribute("aria-pressed", "false"));
+  expect(api.toggleQuiver).toHaveBeenLastCalledWith(hero.slug, false);
+  await openSheet();
+  expect(screen.queryByRole("link", { name: i18n.t("quiver.title") })).not.toBeInTheDocument();
+  expect(document.getElementById("quiver")).toBeNull();
+});
+
+it("keeps GM editing scoped to the sheet and retains the dashboard filters when returning", async () => {
+  api.user = admin;
+  visit("/dashboard?q=Aria");
+
+  fireEvent.click(await screen.findByRole("link", { name: i18n.t("dashboard.workspace.editSheet") }));
+  expect(await screen.findByText(i18n.t("characterCard.mode.play"))).toBeVisible();
+  const back = pageLink(i18n.t("navigation.backToDashboard"));
+  expect(back).toHaveAttribute("href", "/dashboard?q=Aria&character=aria");
+  const deckLink = pageLink(i18n.t("hearthstomancer.actions.openDeck"));
+  fireEvent.click(deckLink);
+  const sheet = pageLink(i18n.t("navigation.backToSheet"));
+  expect(sheet.getAttribute("href")).toContain("edit=1");
+  fireEvent.click(sheet);
+  expect(await screen.findByText(i18n.t("characterCard.mode.play"))).toBeVisible();
+  fireEvent.click(pageLink(i18n.t("dashboard.workspace.exitEdit")));
+  expect(await screen.findByText(i18n.t("characterCard.mode.readOnly"))).toBeVisible();
+  expect(screen.getByTestId("route")).not.toHaveTextContent("edit=1");
+});
+
+it("requires confirmation for an account role change and unlocks a word from Catalogues", async () => {
+  api.user = admin;
+  const account = { ...player, owned_character_count: 1 };
+  api.accounts.mockResolvedValue([account]);
+  api.updateAccount.mockResolvedValue({ ...account, role: "admin" });
+  api.unlockWord.mockResolvedValue(undefined);
+  visit("/dashboard");
+
+  fireEvent.click(screen.getByRole("link", { name: i18n.t("dashboard.workspace.sectionsLong.accounts") }));
+  fireEvent.click(await screen.findByRole("button", {
+    name: i18n.t("dashboard.workspace.manageAccountFor", { username: account.username }),
+  }));
+  fireEvent.change(screen.getByRole("combobox", {
+    name: i18n.t("dashboard.accounts.roleFor", { username: account.username }),
+  }), { target: { value: "admin" } });
+  expect(api.updateAccount).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: i18n.t("dashboard.workspace.confirm") }));
+  expect(await screen.findByText(i18n.t("dashboard.accounts.updated"))).toBeVisible();
+  expect(api.updateAccount).toHaveBeenCalledWith(account.id, { role: "admin" });
+
+  fireEvent.click(screen.getByRole("link", { name: i18n.t("dashboard.workspace.sectionsLong.catalogues") }));
+  fireEvent.click(await screen.findByRole("button", {
+    name: i18n.t("dashboard.workspace.unlockNamed", { word: dawn.name }),
+  }));
+  fireEvent.change(screen.getByRole("combobox", { name: i18n.t("lightBook.catalogue.character") }), { target: { value: hero.slug } });
+  fireEvent.click(screen.getByRole("button", { name: i18n.t("dashboard.workspace.unlock") }));
+  expect(await screen.findByText(i18n.t("lightBook.wordUnlocked"))).toBeVisible();
+  expect(api.unlockWord).toHaveBeenCalledWith(hero.slug, dawn.id);
 });
 
 it("lets the player open the deck from the sheet and return to the deck module", async () => {
@@ -250,9 +365,8 @@ it("provides a recovery route for unknown pages and hides admin destinations fro
 
 it("links admin creation forms back to the dashboard even before saving", async () => {
   api.user = admin;
-  api.manage = true;
   visit("/dashboard");
-  fireEvent.click(screen.getByRole("link", { name: "Nouveau personnage" }));
+  fireEvent.click(await screen.findByRole("link", { name: "Nouveau personnage" }));
   expect(screen.getByRole("heading", { name: "Créer un personnage" })).toBeVisible();
   fireEvent.click(pageLink("Retour au dashboard"));
   fireEvent.click(screen.getByRole("link", { name: "Nouvelle compagnie" }));

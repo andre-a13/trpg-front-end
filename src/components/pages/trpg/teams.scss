@@ -61,6 +61,16 @@
   text-decoration: underline;
 }
 
+.teams-list__manage {
+  padding: .3rem .6rem;
+  border: 1px solid #8a7651;
+  border-radius: .4rem;
+  background: #23211b;
+  cursor: pointer;
+}
+
+.teams-list__manage[aria-pressed="true"] { background: #463822; }
+
 .teams-list__footer {
   justify-content: flex-end;
   margin-top: 1.5rem;

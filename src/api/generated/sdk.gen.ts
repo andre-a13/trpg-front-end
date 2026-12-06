@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AccountsCreateData, AccountsCreateErrors, AccountsCreateResponses, AccountsListData, AccountsListResponses, AccountsUpdateData, AccountsUpdateErrors, AccountsUpdateResponses, AuthLoginData, AuthLoginErrors, AuthLoginResponses, AuthLogoutData, AuthLogoutResponses, AuthMeData, AuthMeResponses, AuthRefreshData, AuthRefreshResponses, AuthRegisterData, AuthRegisterErrors, AuthRegisterResponses, CharacterNotesCreateData, CharacterNotesCreateErrors, CharacterNotesCreateResponses, CharacterNotesDeleteData, CharacterNotesDeleteErrors, CharacterNotesDeleteResponses, CharacterNotesReorderData, CharacterNotesReorderErrors, CharacterNotesReorderResponses, CharacterNotesUpdateData, CharacterNotesUpdateErrors, CharacterNotesUpdateResponses, CharactersCreateBackgroundUploadData, CharactersCreateBackgroundUploadErrors, CharactersCreateBackgroundUploadResponses, CharactersCreateData, CharactersCreateErrors, CharactersCreatePortraitUploadData, CharactersCreatePortraitUploadErrors, CharactersCreatePortraitUploadResponses, CharactersCreateResponses, CharactersGetData, CharactersGetErrors, CharactersGetResponses, CharactersListData, CharactersListErrors, CharactersListResponses, CharactersUpdateData, CharactersUpdateErrors, CharactersUpdateResponses, DecksCommitImportData, DecksCommitImportErrors, DecksCommitImportResponses, DecksDiscardData, DecksDiscardErrors, DecksDiscardResponses, DecksDrawData, DecksDrawErrors, DecksDrawResponses, DecksGetData, DecksGetErrors, DecksGetResponses, DecksOpenPackData, DecksOpenPackErrors, DecksOpenPackResponses, DecksPlayData, DecksPlayErrors, DecksPlayResponses, DecksPreviewImportData, DecksPreviewImportErrors, DecksPreviewImportResponses, DecksRemoveCopyData, DecksRemoveCopyErrors, DecksRemoveCopyResponses, DecksReplaceCompositionData, DecksReplaceCompositionErrors, DecksReplaceCompositionResponses, DecksResetData, DecksResetErrors, DecksResetResponses, DecksSavePackData, DecksSavePackErrors, DecksSavePackResponses, DecksSetEnabledData, DecksSetEnabledErrors, DecksSetEnabledResponses, DecksUndoPlayData, DecksUndoPlayErrors, DecksUndoPlayResponses, HearthstoneCardsListData, HearthstoneCardsListErrors, HearthstoneCardsListResponses, InvengineerSetEnabledData, InvengineerSetEnabledErrors, InvengineerSetEnabledResponses, InventionsCreateData, InventionsCreateErrors, InventionsCreateResponses, InventionsDeleteData, InventionsDeleteErrors, InventionsDeleteResponses, InventionsDrawData, InventionsDrawErrors, InventionsDrawResponses, InventionsGetStateData, InventionsGetStateErrors, InventionsGetStateResponses, InventionsListData, InventionsListErrors, InventionsListResponses, InventoryCategoriesCreateData, InventoryCategoriesCreateErrors, InventoryCategoriesCreateResponses, InventoryCategoriesDeleteData, InventoryCategoriesDeleteErrors, InventoryCategoriesDeleteResponses, InventoryCategoriesReorderData, InventoryCategoriesReorderErrors, InventoryCategoriesReorderResponses, InventoryCategoriesUpdateData, InventoryCategoriesUpdateErrors, InventoryCategoriesUpdateResponses, InventoryItemsCreateData, InventoryItemsCreateErrors, InventoryItemsCreateResponses, InventoryItemsDeleteData, InventoryItemsDeleteErrors, InventoryItemsDeleteResponses, InventoryItemsReorderData, InventoryItemsReorderErrors, InventoryItemsReorderResponses, InventoryItemsUpdateData, InventoryItemsUpdateErrors, InventoryItemsUpdateResponses, LightBooksGetData, LightBooksGetErrors, LightBooksGetResponses, LightBooksListSettingsData, LightBooksListSettingsErrors, LightBooksListSettingsResponses, LightBooksSetSettingsData, LightBooksSetSettingsErrors, LightBooksSetSettingsResponses, LightBooksUnlockWordData, LightBooksUnlockWordErrors, LightBooksUnlockWordResponses, LightWordsCreateData, LightWordsCreateErrors, LightWordsCreateResponses, LightWordsListData, LightWordsListErrors, LightWordsListResponses, SystemHealthData, SystemHealthResponses, SystemRootData, SystemRootResponses, TeamsAddMemberData, TeamsAddMemberErrors, TeamsAddMemberResponses, TeamsCreateData, TeamsCreateErrors, TeamsCreateIllustrationUploadData, TeamsCreateIllustrationUploadErrors, TeamsCreateIllustrationUploadResponses, TeamsCreateResponses, TeamsGetData, TeamsGetErrors, TeamsGetResponses, TeamsListData, TeamsListErrors, TeamsListResponses, TeamsRemoveMemberData, TeamsRemoveMemberErrors, TeamsRemoveMemberResponses, TeamsUpdateData, TeamsUpdateErrors, TeamsUpdateIllustrationData, TeamsUpdateIllustrationErrors, TeamsUpdateIllustrationResponses, TeamsUpdateResponses } from './types.gen';
+import type { AccountsCreateData, AccountsCreateErrors, AccountsCreateResponses, AccountsListData, AccountsListResponses, AccountsUpdateData, AccountsUpdateErrors, AccountsUpdateResponses, AuthLoginData, AuthLoginErrors, AuthLoginResponses, AuthLogoutData, AuthLogoutResponses, AuthMeData, AuthMeResponses, AuthRefreshData, AuthRefreshResponses, AuthRegisterData, AuthRegisterErrors, AuthRegisterResponses, CharacterNotesCreateData, CharacterNotesCreateErrors, CharacterNotesCreateResponses, CharacterNotesDeleteData, CharacterNotesDeleteErrors, CharacterNotesDeleteResponses, CharacterNotesReorderData, CharacterNotesReorderErrors, CharacterNotesReorderResponses, CharacterNotesUpdateData, CharacterNotesUpdateErrors, CharacterNotesUpdateResponses, CharactersCreateBackgroundUploadData, CharactersCreateBackgroundUploadErrors, CharactersCreateBackgroundUploadResponses, CharactersCreateData, CharactersCreateErrors, CharactersCreatePortraitUploadData, CharactersCreatePortraitUploadErrors, CharactersCreatePortraitUploadResponses, CharactersCreateResponses, CharactersGetData, CharactersGetErrors, CharactersGetResponses, CharactersListData, CharactersListErrors, CharactersListResponses, CharactersUpdateData, CharactersUpdateErrors, CharactersUpdateResponses, DecksCommitImportData, DecksCommitImportErrors, DecksCommitImportResponses, DecksDiscardData, DecksDiscardErrors, DecksDiscardResponses, DecksDrawData, DecksDrawErrors, DecksDrawResponses, DecksGetData, DecksGetErrors, DecksGetResponses, DecksOpenPackData, DecksOpenPackErrors, DecksOpenPackResponses, DecksPlayData, DecksPlayErrors, DecksPlayResponses, DecksPreviewImportData, DecksPreviewImportErrors, DecksPreviewImportResponses, DecksRemoveCopyData, DecksRemoveCopyErrors, DecksRemoveCopyResponses, DecksReplaceCompositionData, DecksReplaceCompositionErrors, DecksReplaceCompositionResponses, DecksResetData, DecksResetErrors, DecksResetResponses, DecksSavePackData, DecksSavePackErrors, DecksSavePackResponses, DecksSetEnabledData, DecksSetEnabledErrors, DecksSetEnabledResponses, DecksUndoPlayData, DecksUndoPlayErrors, DecksUndoPlayResponses, HearthstoneCardsListData, HearthstoneCardsListErrors, HearthstoneCardsListResponses, InvengineerSetEnabledData, InvengineerSetEnabledErrors, InvengineerSetEnabledResponses, InventionsCreateData, InventionsCreateErrors, InventionsCreateResponses, InventionsDeleteData, InventionsDeleteErrors, InventionsDeleteResponses, InventionsDrawData, InventionsDrawErrors, InventionsDrawResponses, InventionsGetStateData, InventionsGetStateErrors, InventionsGetStateResponses, InventionsListData, InventionsListErrors, InventionsListResponses, InventoryCategoriesCreateData, InventoryCategoriesCreateErrors, InventoryCategoriesCreateResponses, InventoryCategoriesDeleteData, InventoryCategoriesDeleteErrors, InventoryCategoriesDeleteResponses, InventoryCategoriesReorderData, InventoryCategoriesReorderErrors, InventoryCategoriesReorderResponses, InventoryCategoriesUpdateData, InventoryCategoriesUpdateErrors, InventoryCategoriesUpdateResponses, InventoryItemsCreateData, InventoryItemsCreateErrors, InventoryItemsCreateResponses, InventoryItemsDeleteData, InventoryItemsDeleteErrors, InventoryItemsDeleteResponses, InventoryItemsReorderData, InventoryItemsReorderErrors, InventoryItemsReorderResponses, InventoryItemsUpdateData, InventoryItemsUpdateErrors, InventoryItemsUpdateResponses, LightBooksGetData, LightBooksGetErrors, LightBooksGetResponses, LightBooksListSettingsData, LightBooksListSettingsErrors, LightBooksListSettingsResponses, LightBooksSetSettingsData, LightBooksSetSettingsErrors, LightBooksSetSettingsResponses, LightBooksUnlockWordData, LightBooksUnlockWordErrors, LightBooksUnlockWordResponses, LightWordsCreateData, LightWordsCreateErrors, LightWordsCreateResponses, LightWordsListData, LightWordsListErrors, LightWordsListResponses, LightWordsUpdateData, LightWordsUpdateErrors, LightWordsUpdateResponses, QuiversApplyActionData, QuiversApplyActionErrors, QuiversApplyActionResponses, QuiversGetData, QuiversGetErrors, QuiversGetResponses, QuiversSetEnabledData, QuiversSetEnabledErrors, QuiversSetEnabledResponses, SystemHealthData, SystemHealthResponses, SystemRootData, SystemRootResponses, TeamsAddMemberData, TeamsAddMemberErrors, TeamsAddMemberResponses, TeamsCreateData, TeamsCreateErrors, TeamsCreateIllustrationUploadData, TeamsCreateIllustrationUploadErrors, TeamsCreateIllustrationUploadResponses, TeamsCreateResponses, TeamsGetData, TeamsGetErrors, TeamsGetResponses, TeamsListData, TeamsListErrors, TeamsListResponses, TeamsRemoveMemberData, TeamsRemoveMemberErrors, TeamsRemoveMemberResponses, TeamsUpdateData, TeamsUpdateErrors, TeamsUpdateIllustrationData, TeamsUpdateIllustrationErrors, TeamsUpdateIllustrationResponses, TeamsUpdateResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -517,6 +517,41 @@ export const charactersCreatePortraitUpload = <ThrowOnError extends boolean = fa
 });
 
 /**
+ * Get Quiver
+ */
+export const quiversGet = <ThrowOnError extends boolean = false>(options: Options<QuiversGetData, ThrowOnError>): RequestResult<QuiversGetResponses, QuiversGetErrors, ThrowOnError> => (options.client ?? client).get<QuiversGetResponses, QuiversGetErrors, ThrowOnError>({
+    responseType: 'json',
+    url: '/characters/{slug}/quiver',
+    ...options
+});
+
+/**
+ * Set Quiver Enabled
+ */
+export const quiversSetEnabled = <ThrowOnError extends boolean = false>(options: Options<QuiversSetEnabledData, ThrowOnError>): RequestResult<QuiversSetEnabledResponses, QuiversSetEnabledErrors, ThrowOnError> => (options.client ?? client).patch<QuiversSetEnabledResponses, QuiversSetEnabledErrors, ThrowOnError>({
+    responseType: 'json',
+    url: '/characters/{slug}/quiver',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Apply Quiver Action
+ */
+export const quiversApplyAction = <ThrowOnError extends boolean = false>(options: Options<QuiversApplyActionData, ThrowOnError>): RequestResult<QuiversApplyActionResponses, QuiversApplyActionErrors, ThrowOnError> => (options.client ?? client).post<QuiversApplyActionResponses, QuiversApplyActionErrors, ThrowOnError>({
+    responseType: 'json',
+    url: '/characters/{slug}/quiver/actions',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Health
  */
 export const systemHealth = <ThrowOnError extends boolean = false>(options?: Options<SystemHealthData, ThrowOnError>): RequestResult<SystemHealthResponses, unknown, ThrowOnError> => (options?.client ?? client).get<SystemHealthResponses, unknown, ThrowOnError>({
@@ -585,6 +620,19 @@ export const lightWordsList = <ThrowOnError extends boolean = false>(options?: O
 export const lightWordsCreate = <ThrowOnError extends boolean = false>(options: Options<LightWordsCreateData, ThrowOnError>): RequestResult<LightWordsCreateResponses, LightWordsCreateErrors, ThrowOnError> => (options.client ?? client).post<LightWordsCreateResponses, LightWordsCreateErrors, ThrowOnError>({
     responseType: 'json',
     url: '/light/words',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Update Light Word
+ */
+export const lightWordsUpdate = <ThrowOnError extends boolean = false>(options: Options<LightWordsUpdateData, ThrowOnError>): RequestResult<LightWordsUpdateResponses, LightWordsUpdateErrors, ThrowOnError> => (options.client ?? client).put<LightWordsUpdateResponses, LightWordsUpdateErrors, ThrowOnError>({
+    responseType: 'json',
+    url: '/light/words/{word_id}',
     ...options,
     headers: {
         'Content-Type': 'application/json',

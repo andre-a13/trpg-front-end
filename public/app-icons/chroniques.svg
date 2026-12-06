@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="pine">
+      <stop stop-color="#253329"/>
+      <stop offset="1" stop-color="#0a1512"/>
+    </radialGradient>
+    <linearGradient id="copper" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#ffcd88"/>
+      <stop offset="1" stop-color="#b45b34"/>
+    </linearGradient>
+    <linearGradient id="flame" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#e87245"/>
+      <stop offset="1" stop-color="#ffd076"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#pine)" d="M0 0h512v512H0z"/>
+  <path fill="#101b17" stroke="url(#copper)" stroke-width="18" stroke-linejoin="round" d="m256 76 157 91v178l-157 91-157-91V167z"/>
+  <path stroke="#aa5d3b" stroke-width="10" stroke-linecap="round" d="m104 342 67-14 40 77m197-63-67-14-40 77" fill="none"/>
+  <path fill="url(#flame)" d="M259 124c19 61-41 85-65 129-33 59 7 110 64 110 64 0 103-64 63-122-1 35-20 44-27 41-15-9 10-48 4-88-4-29-18-51-39-70Z"/>
+  <path fill="#ffe8a6" d="M261 251c5 26-28 43-29 66-1 13 8 29 22 36 27-9 45-36 35-56-4 9-12 11-15 9-7-8 7-25-13-55Z"/>
+  <path fill="#e9874e" d="M155 223c12 10 14 23 5 35-12-9-13-23-5-35Zm204 5c10 9 10 22-2 34-10-11-8-24 2-34Z"/>
+</svg>

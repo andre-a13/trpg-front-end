@@ -2,6 +2,8 @@ import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } fro
 import {
   BarChart3,
   CheckCircle2,
+  ChevronRight,
+  Ellipsis,
   Gamepad2,
   Grid2X2,
   Layers3,
@@ -32,6 +34,8 @@ import HearthstoneCard from "../../hearthstone-deck/HearthstoneCard";
 import DeckImportModal from "../../hearthstone-deck/DeckImportModal";
 import PageNavigation from "../../navigation/PageNavigation";
 import { characterPath, characterToolReturn } from "../../navigation/navigationPaths";
+import MobileSessionNav from "../../mobile/MobileSessionNav";
+import useMobileLayout from "../../mobile/useMobileLayout";
 import MinimalDeckList, { MinimalDrawnList } from "../../hearthstone-deck/MinimalDeckList";
 import PackOpeningModal, { type PackOpeningHandle } from "../../hearthstone-deck/PackOpeningModal";
 import {
@@ -44,6 +48,7 @@ import Modal, { type ModalHandle } from "../../ui/modal/Modal";
 import cardBackUrl from "../../../assets/hearthstone-card-back.svg";
 import "../../hearthstone-deck/hearthstone-deck.scss";
 import "./deck.scss";
+import "../../mobile/mobile-deck.scss";
 
 type DraftDefinition = DeckDefinitionInput & Pick<DeckCardDefinitionDto, "name" | "text" | "normalCount" | "goldenCount"> & {
   key: string;
@@ -166,19 +171,22 @@ export default function DeckPage() {
   const { slug = "" } = useParams();
   const { search } = useLocation();
   const { user } = useAuth();
+  const mobile = useMobileLayout();
   const backTo = characterToolReturn(search, user?.role === "admin", "deck", slug) ?? characterPath(slug, null, "deck");
 
   return (
-    <>
+    <div className="mobile-route mobile-route--deck">
       <PageNavigation to={backTo} label={t("navigation.backToSheet")} />
-      <DeckContent key={slug} slug={slug} />
-    </>
+      <DeckContent key={slug} slug={slug} mobile={mobile} />
+      {mobile && <MobileSessionNav current="tools" sheetTo={backTo} catalogueTo="/light-words" />}
+    </div>
   );
 }
 
-function DeckContent({ slug }: { slug: string }) {
+function DeckContent({ slug, mobile }: { slug: string; mobile: boolean }) {
   const { t } = useTranslation();
   const [characterName, setCharacterName] = useState(slug);
+  const [portraitUrl, setPortraitUrl] = useState<string>();
   const [deck, setDeck] = useState<DeckStateDto | null>(null);
   const [draft, setDraft] = useState<DraftDefinition[]>([]);
   const [selectedCard, setSelectedCard] = useState<DraftDefinition | null>(null);
@@ -191,10 +199,13 @@ function DeckContent({ slug }: { slug: string }) {
   const [selectedCardSet, setSelectedCardSet] = useState("");
   const [catalog, setCatalog] = useState<HearthstoneCatalogPageDto | null>(null);
   const [catalogLoading, setCatalogLoading] = useState(false);
-  const [viewMode, setViewMode] = useState<DeckViewMode>(() => {
+  const [desktopMode, setDesktopMode] = useState<DeckViewMode>(() => {
     const stored = window.localStorage.getItem("hearthstomancer-deck-view");
     return stored === "full" || stored === "minimal" || stored === "game" ? stored : "game";
   });
+  const [mobileMode, setMobileMode] = useState<DeckViewMode>("game");
+  const viewMode = mobile ? mobileMode : desktopMode;
+  const [handCardId, setHandCardId] = useState<number | null>(null);
   const [filters, setFilters] = useState<DeckFilters>({
     query: "",
     rarity: "",
@@ -206,6 +217,8 @@ function DeckContent({ slug }: { slug: string }) {
   const [feedback, setFeedback] = useState<{ id: number; message: string } | null>(null);
   const compositionModalRef = useRef<ModalHandle | null>(null);
   const packModalRef = useRef<PackOpeningHandle | null>(null);
+  const handCardModalRef = useRef<ModalHandle | null>(null);
+  const optionsModalRef = useRef<ModalHandle | null>(null);
 
   const syncDraft = useCallback((state: DeckStateDto) => {
     setDraft(state.definitions.map(draftFromDefinition));
@@ -222,6 +235,7 @@ function DeckContent({ slug }: { slug: string }) {
         hearthstoneDeckService.getDeck(slug),
       ]);
       setCharacterName(character.name);
+      setPortraitUrl(character.portraitUrl ?? `/assets/${encodeURIComponent(character.slug)}_jdr.jpg`);
       setDeck(state);
       syncDraft(state);
       return true;
@@ -280,8 +294,16 @@ function DeckContent({ slug }: { slug: string }) {
   }
 
   function changeViewMode(mode: DeckViewMode) {
-    setViewMode(mode);
+    if (mobile) {
+      setMobileMode(mode);
+      return;
+    }
+    setDesktopMode(mode);
     window.localStorage.setItem("hearthstomancer-deck-view", mode);
+  }
+
+  function drawCard() {
+    return run(() => hearthstoneDeckService.draw(slug), t("hearthstomancer.feedback.drawn"));
   }
 
   async function run(action: () => Promise<DeckStateDto>, successMessage?: string) {
@@ -389,7 +411,15 @@ function DeckContent({ slug }: { slug: string }) {
     );
   }
 
-  function renderDrawnCard(card: DeckStateDto["drawnCards"][number]) {
+  function renderDrawnCard(card: DeckStateDto["drawnCards"][number], closeAfterAction?: () => void) {
+    async function moveCard(action: "discard" | "play") {
+      const succeeded = await run(
+        () => hearthstoneDeckService[action](slug, card.copyId),
+        t(action === "discard" ? "hearthstomancer.feedback.discarded" : "hearthstomancer.feedback.played"),
+      );
+      if (succeeded) closeAfterAction?.();
+    }
+
     return (
       <HearthstoneCard
         key={card.copyId}
@@ -397,11 +427,11 @@ function DeckContent({ slug }: { slug: string }) {
         golden={card.isGolden}
         actions={canAct ? (
           <>
-            <button type="button" disabled={busy || draftDirty} onClick={() => run(() => hearthstoneDeckService.discard(slug, card.copyId), t("hearthstomancer.feedback.discarded"))}>
+            <button type="button" disabled={busy || draftDirty} onClick={() => void moveCard("discard")}>
               {t("hearthstomancer.actions.discard")}
             </button>
             {!card.isGolden && (
-              <button type="button" disabled={busy || draftDirty} onClick={() => run(() => hearthstoneDeckService.play(slug, card.copyId), t("hearthstomancer.feedback.played"))}>
+              <button type="button" disabled={busy || draftDirty} onClick={() => void moveCard("play")}>
                 {t("hearthstomancer.actions.play")}
               </button>
             )}
@@ -427,12 +457,44 @@ function DeckContent({ slug }: { slug: string }) {
     </main>
   );
 
+  const handCard = mobile ? deck.drawnCards.find((card) => card.copyId === handCardId) : undefined;
+  const actionsBlocked = busy || draftDirty;
+
   return (
     <main
-      className={`page hs-deckPage is-${viewMode} ${busy ? "is-busy" : ""}`}
+      className={`page hs-deckPage is-${viewMode} ${mobile ? "hs-deckPage--mobile" : ""} ${busy ? "is-busy" : ""}`}
       aria-busy={busy}
     >
-      <header className="hs-deckPage__header">
+      {mobile ? (
+        <>
+          <header className="mobile-deck-hero">
+            {portraitUrl && <img src={portraitUrl} alt="" />}
+            <div>
+              <p>{characterName}</p>
+              <h1>{t("mobile.deck.title")}</h1>
+            </div>
+            <button type="button" aria-label={t("mobile.deck.options")} aria-haspopup="dialog" onClick={() => optionsModalRef.current?.open()}>
+              <Ellipsis size={22} aria-hidden="true" />
+            </button>
+          </header>
+          <div className="mobile-deck-tabs" role="group" aria-label={t("hearthstomancer.view.label")}>
+            <button type="button" aria-pressed={viewMode === "game"} onClick={() => changeViewMode("game")}>
+              {t("mobile.deck.play")}
+            </button>
+            <button type="button" aria-pressed={viewMode !== "game"} onClick={() => changeViewMode("minimal")}>
+              {t("hearthstomancer.compositionTitle")}
+            </button>
+          </div>
+          <dl className="mobile-deck-counts">
+            <div><dt>{t("mobile.deck.remaining")}</dt><dd>{deck.counts.remaining}</dd></div>
+            <div><dt>{t("mobile.deck.hand")}</dt><dd>{deck.counts.drawn}</dd></div>
+            <div><dt>{t("mobile.deck.total")}</dt><dd>{deck.counts.total}</dd></div>
+          </dl>
+          {!deck.enabled && <p className="mobile-deck-message">{t("hearthstomancer.inactiveHelp")}</p>}
+          {draftDirty && <p className="mobile-deck-message">{t("hearthstomancer.builder.dirtyActionHelp")}</p>}
+          {error && <p className="mobile-deck-message is-error" role="alert">{error.message}</p>}
+        </>
+      ) : <header className="hs-deckPage__header">
         <div>
           <h1>{t("hearthstomancer.title", { name: characterName })}</h1>
         </div>
@@ -470,9 +532,9 @@ function DeckContent({ slug }: { slug: string }) {
             {t(`hearthstomancer.state.${deck.enabled ? "active" : "inactive"}`)}
           </span>
         </div>
-      </header>
+      </header>}
 
-      {viewMode !== "game" && <section className="hs-deckPage__overview">
+      {!mobile && viewMode !== "game" && <section className="hs-deckPage__overview">
         <div className="hs-deckPage__counts">
           <span>{t("hearthstomancer.counts.total", { count: deck.counts.total })}</span>
           <span>{t("hearthstomancer.counts.remaining", { count: deck.counts.remaining })}</span>
@@ -480,7 +542,7 @@ function DeckContent({ slug }: { slug: string }) {
         </div>
         <div className="hs-deckPage__toolbar">
           {canAct && (
-            <button type="button" disabled={busy || draftDirty || deck.counts.remaining === 0} onClick={() => run(() => hearthstoneDeckService.draw(slug), t("hearthstomancer.feedback.drawn"))}>
+            <button type="button" disabled={actionsBlocked || deck.counts.remaining === 0} onClick={() => void drawCard()}>
               {t("hearthstomancer.actions.draw")}
             </button>
           )}
@@ -501,7 +563,38 @@ function DeckContent({ slug }: { slug: string }) {
         {error && <p className="hs-deckPage__error" role="alert">{error.message}</p>}
       </section>}
 
-      {viewMode === "game" && (
+      {mobile && viewMode === "game" && (
+        <section className="mobile-deck-hand" aria-labelledby="mobile-deck-hand-title">
+          <h2 id="mobile-deck-hand-title">{t("mobile.deck.hand")}</h2>
+          {deck.drawnCards.length === 0
+            ? <p>{t("hearthstomancer.game.emptyHand")}</p>
+            : <ul>
+              {deck.drawnCards.map(({ copyId, definition, isGolden }) => (
+                <li key={copyId}>
+                  <button type="button" aria-haspopup="dialog" onClick={() => {
+                    setHandCardId(copyId);
+                    handCardModalRef.current?.open();
+                  }}>
+                    <span className="mobile-deck-hand__cost" aria-label={t("hearthstomancer.card.cost")}>{definition.cost ?? "—"}</span>
+                    <span className="mobile-deck-hand__identity">
+                      <strong>{definition.name}</strong>
+                      <small>{definition.cardType}</small>
+                    </span>
+                    {isGolden && <Sparkles size={16} aria-label={t("hearthstomancer.card.golden")} />}
+                    <ChevronRight size={18} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>}
+          {canAct && <div className="mobile-deck-draw">
+            <button type="button" disabled={actionsBlocked || deck.counts.remaining === 0} onClick={() => void drawCard()}>
+              <Layers3 size={20} aria-hidden="true" />{t("mobile.deck.draw")}
+            </button>
+          </div>}
+        </section>
+      )}
+
+      {!mobile && viewMode === "game" && (
         <section className="hs-gameBoard">
           <div className="hs-gameDeck">
             <div className={`hs-gameDeck__pile ${busy ? "is-shuffling" : ""}`}>
@@ -519,7 +612,7 @@ function DeckContent({ slug }: { slug: string }) {
                 type="button"
                 className="hs-gameDeck__draw"
                 disabled={busy || draftDirty || deck.counts.remaining === 0}
-                onClick={() => run(() => hearthstoneDeckService.draw(slug), t("hearthstomancer.feedback.drawn"))}
+                onClick={() => void drawCard()}
               >
                 <Layers3 size={20} aria-hidden="true" /> {t("hearthstomancer.actions.draw")}
               </button>
@@ -542,7 +635,7 @@ function DeckContent({ slug }: { slug: string }) {
             {deck.drawnCards.length === 0 ? (
               <div className="hs-gameHand__empty"><Layers3 size={30} aria-hidden="true" /><p>{t("hearthstomancer.game.emptyHand")}</p></div>
             ) : (
-              <div className="hs-gameHand__cards">{deck.drawnCards.map(renderDrawnCard)}</div>
+              <div className="hs-gameHand__cards">{deck.drawnCards.map((card) => renderDrawnCard(card))}</div>
             )}
           </div>
           {!deck.enabled && <p className="hs-deckPage__notice">{t("hearthstomancer.inactiveHelp")}</p>}
@@ -550,14 +643,14 @@ function DeckContent({ slug }: { slug: string }) {
         </section>
       )}
 
-      {viewMode !== "game" && <section className={`hs-deckPage__section ${viewMode === "minimal" ? "hs-deckPage__section--minimal" : ""}`}>
+      {!mobile && viewMode !== "game" && <section className={`hs-deckPage__section ${viewMode === "minimal" ? "hs-deckPage__section--minimal" : ""}`}>
         <header className="hs-deckPage__sectionHeader">
           <h2>{t("hearthstomancer.drawnTitle")}</h2>
           {viewMode === "minimal" && canAct && (
             <button
               type="button"
               disabled={busy || draftDirty || deck.counts.remaining === 0}
-              onClick={() => run(() => hearthstoneDeckService.draw(slug), t("hearthstomancer.feedback.drawn"))}
+              onClick={() => void drawCard()}
             >
               {t("hearthstomancer.actions.draw")}
             </button>
@@ -577,7 +670,7 @@ function DeckContent({ slug }: { slug: string }) {
               <section className="hs-compositionGroup">
                 <h3>{t("hearthstomancer.view.normalCards")}</h3>
                 <div className="hs-deckPage__cards">
-                  {deck.drawnCards.filter((card) => !card.isGolden).map(renderDrawnCard)}
+                    {deck.drawnCards.filter((card) => !card.isGolden).map((card) => renderDrawnCard(card))}
                 </div>
               </section>
             )}
@@ -585,7 +678,7 @@ function DeckContent({ slug }: { slug: string }) {
               <section className="hs-compositionGroup is-golden">
                 <h3><Sparkles size={16} aria-hidden="true" /> {t("hearthstomancer.view.goldenCards")}</h3>
                 <div className="hs-deckPage__cards">
-                  {deck.drawnCards.filter((card) => card.isGolden).map(renderDrawnCard)}
+                    {deck.drawnCards.filter((card) => card.isGolden).map((card) => renderDrawnCard(card))}
                 </div>
               </section>
             )}
@@ -697,6 +790,41 @@ function DeckContent({ slug }: { slug: string }) {
           </div>
         )}
       </section>}
+
+      {mobile && (
+        <>
+          <Modal ref={handCardModalRef} title={handCard?.definition.name ?? t("hearthstomancer.drawnTitle")} containerClassName="mobile-bottom-sheet mobile-deck-card-modal" size="sm">
+            {handCard && renderDrawnCard(handCard, () => handCardModalRef.current?.close())}
+            {error && <p className="mobile-deck-message is-error" role="alert">{error.message}</p>}
+          </Modal>
+          <Modal ref={optionsModalRef} title={t("mobile.deck.options")} containerClassName="mobile-bottom-sheet" size="sm">
+            <div className="mobile-tool-list">
+              <button type="button" disabled={actionsBlocked} onClick={() => {
+                optionsModalRef.current?.close();
+                void refreshWithFeedback();
+              }}>{t("hearthstomancer.actions.refresh")}</button>
+              {viewMode !== "game" && <button type="button" onClick={() => {
+                changeViewMode(viewMode === "full" ? "minimal" : "full");
+                optionsModalRef.current?.close();
+              }}>{t(viewMode === "full" ? "hearthstomancer.view.minimal" : "hearthstomancer.view.full")}</button>}
+              {canAct && <>
+                <button type="button" disabled={actionsBlocked} onClick={() => {
+                  optionsModalRef.current?.close();
+                  setImportOpen(true);
+                }}><FileUp size={16} aria-hidden="true" />{t("hearthstomancer.import.title")}</button>
+                {deck.undoablePlay && <button type="button" disabled={actionsBlocked} onClick={() => {
+                  optionsModalRef.current?.close();
+                  void run(() => hearthstoneDeckService.undoPlay(slug), t("hearthstomancer.feedback.undo"));
+                }}><Undo2 size={16} aria-hidden="true" />{t("hearthstomancer.actions.undoPlay")}</button>}
+                <button type="button" disabled={actionsBlocked} onClick={() => {
+                  optionsModalRef.current?.close();
+                  void run(() => hearthstoneDeckService.reset(slug), t("hearthstomancer.feedback.reset"));
+                }}><RotateCcw size={16} aria-hidden="true" />{t("hearthstomancer.actions.reset")}</button>
+              </>}
+            </div>
+          </Modal>
+        </>
+      )}
 
       {canAct && (
         <Modal

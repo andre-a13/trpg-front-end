@@ -2,13 +2,14 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { Hammer } from "lucide-react";
 import { useLocation, useParams, Link } from "react-router";
 import { useTranslation } from "react-i18next";
-import { useAdminControls } from "../../../admin/useAdminControls";
 import { useAuth } from "../../../auth/useAuth";
 import characterService from "../../../services/character.service";
-import CharacterCard from "../../character-card/CharacterCard";
+import CharacterCard, { type MobileSheetSection } from "../../character-card/CharacterCard";
 import useCharacterLightBook from "../../light-book/useCharacterLightBook";
 import PageNavigation from "../../navigation/PageNavigation";
 import { characterParent, characterPath, withOrigin } from "../../navigation/navigationPaths";
+import MobileSessionNav from "../../mobile/MobileSessionNav";
+import useMobileLayout from "../../mobile/useMobileLayout";
 import "./character.scss";
 import axios from "axios";
 import type Character from "../../../models/character";
@@ -20,8 +21,8 @@ type Props = {
 
 export default function CharacterPage({ presetSlug, portraitUrl }: Props) {
   const { t } = useTranslation();
+  const mobile = useMobileLayout();
   const { user } = useAuth();
-  const { manageCharactersEnabled } = useAdminControls();
   const { search, hash } = useLocation();
   const params = useParams();
   const slug = presetSlug ?? params.slug ?? "";
@@ -80,36 +81,49 @@ export default function CharacterPage({ presetSlug, portraitUrl }: Props) {
   const parent = characterParent(search, user?.role === "admin");
   const firstTeam = visibleCharacter?.teams[0];
   const backTo = parent ?? (firstTeam ? `/teams/${encodeURIComponent(firstTeam.uuid)}` : "/characters");
-  const backLabel = backTo === "/dashboard" ? "navigation.backToDashboard"
-    : backTo === "/teams" ? "teams.returnToTeams"
-    : backTo.split("?", 1)[0] === "/characters" ? "navigation.backToCharacters" : "navigation.backToCompany";
-  const sheetHref = characterPath(slug, parent);
+  const backPath = backTo.split("?", 1)[0];
+  const backLabel = backPath === "/dashboard" ? "navigation.backToDashboard"
+    : backPath === "/teams" ? "teams.returnToTeams"
+    : backPath === "/characters" ? "navigation.backToCharacters" : "navigation.backToCompany";
+  const adminEditing = user?.role === "admin" && new URLSearchParams(search).get("edit") === "1";
+  const sheetHref = characterPath(slug, parent, undefined, adminEditing);
   const toolViewer = visibleCharacter && user && (user.role === "admin" || user.id === visibleCharacter.ownerUserId)
     ? user.id
     : null;
   const canOpenForge = toolViewer !== null && visibleCharacter?.hearthstomancer.enabled === true;
+  const mobileSection: MobileSheetSection | undefined = mobile
+    ? hash === "#skills" ? "skills" : hash === "#inventory" ? "inventory" : hash === "#notes" ? "notes" : "combat"
+    : undefined;
   const { book: lightBook, retry: retryLightBook } = useCharacterLightBook(visibleCharacter?.slug ?? null, toolViewer);
-  const moduleHash = hash === "#deck" || (hash === "#light-book" && lightBook) ? hash : null;
+  const moduleHash = hash === "#deck"
+    || (hash === "#light-book" && lightBook)
+    || (hash === "#quiver" && visibleCharacter?.quiverEnabled)
+    ? hash : null;
 
   useEffect(() => {
     if (!visibleCharacter || !moduleHash) return;
     const module = document.getElementById(moduleHash.slice(1));
     module?.scrollIntoView?.({ block: "center" });
     module?.focus({ preventScroll: true });
-  }, [visibleCharacter, moduleHash]);
+  }, [visibleCharacter, moduleHash, mobile]);
 
   const computedPortrait = portraitUrl ?? (slug ? `/assets/${slug}_jdr.jpg` : undefined);
   const canEdit = Boolean(
     char &&
     (
       (user?.role === "player" && char.ownerUserId === user.id) ||
-      (user?.role === "admin" && manageCharactersEnabled)
+      adminEditing
     )
   );
 
-  return (<>
-    <PageNavigation to={backTo} label={t(backLabel)}>
-      {lightBook && <Link to={withOrigin("/light-words", sheetHref)}>{t("lightBook.catalogue.title")}</Link>}
+  const toolLinks = <>
+      {visibleCharacter && user?.role === "admin" && (
+        <Link to={characterPath(slug, parent, undefined, !adminEditing)} onClick={() => setIsDesignMode(false)}>
+          {t(adminEditing ? "dashboard.workspace.exitEdit" : "dashboard.workspace.editSheet")}
+        </Link>
+      )}
+      {visibleCharacter?.quiverEnabled && <Link to={{ search, hash: "#quiver" }}>{t("quiver.title")}</Link>}
+      {lightBook && <Link to={withOrigin("/light-words", sheetHref)}>{t(mobile ? "mobile.light.title" : "lightBook.catalogue.title")}</Link>}
       {retryLightBook && (
         <button type="button" className="trpg-page-nav__retry" onClick={retryLightBook}>
           {t("lightBook.errors.load")} {t("lightBook.retry")}
@@ -123,6 +137,13 @@ export default function CharacterPage({ presetSlug, portraitUrl }: Props) {
           <Hammer size={16} aria-hidden="true" /> {t("navigation.forge")}
         </Link>
       )}
+    </>;
+
+  return (<div className="mobile-route mobile-route--character">
+    <PageNavigation to={backTo} label={t(backLabel)}>
+      {mobile
+        ? !backTo.startsWith("/characters") && <Link to="/characters"><span className="trpg-page-nav__label">{t("navigation.characters")}</span></Link>
+        : toolLinks}
     </PageNavigation>
     <div className="page">
       {loading && (
@@ -157,10 +178,12 @@ export default function CharacterPage({ presetSlug, portraitUrl }: Props) {
           sheetHref={sheetHref}
           lightBook={lightBook}
           canEdit={canEdit}
+          mobileSection={mobileSection}
           designMode={isDesignMode}
           onToggleDesignMode={() => setIsDesignMode((value) => !value)}
         />
       )}
     </div>
-  </>);
+    {mobile && <MobileSessionNav current="sheet" sheetTo={sheetHref} catalogueTo={lightBook ? undefined : "/light-words"}>{toolLinks}</MobileSessionNav>}
+  </div>);
 }

@@ -1,5 +1,81 @@
 {
+  "mobile": {
+    "home": {
+      "eyebrow": "Campaign companion",
+      "title": "The Companions’ Glade",
+      "description": "Find your party and your tools by the campfire.",
+      "enter": "Join the camp"
+    },
+    "login": {
+      "description": "Take your place around the fire.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
+    },
+    "navigation": {
+      "label": "Campaign navigation",
+      "camp": "Camp",
+      "sheet": "Sheet",
+      "tools": "Tools",
+      "toolsTitle": "Campaign tools"
+    },
+    "sheet": {
+      "sections": "Character sheet sections",
+      "combat": "Combat"
+    },
+    "light": {
+      "title": "Words of Light",
+      "lexicon": "Lexicon",
+      "page": "Page {{number}} of {{total}}"
+    },
+    "deck": {
+      "title": "Hearthstone Deck",
+      "play": "Play",
+      "options": "Deck options",
+      "remaining": "In the deck",
+      "hand": "In hand",
+      "draw": "Draw a card",
+      "total": "Total"
+    }
+  },
+  "quiver": {
+    "title": "Quiver",
+    "settings": {
+      "activationFor": "Quiver for {{name}}",
+      "active": "Enabled",
+      "inactive": "Disabled",
+      "updated": "Quiver setting saved.",
+      "updateFailed": "The quiver setting could not be saved."
+    },
+    "draw": "Arrows in draw order",
+    "next": "Next arrow",
+    "reserve": "Reserve",
+    "emptyReserve": "No arrow in reserve.",
+    "shootNext": "Shoot next arrow",
+    "reserveNext": "Set aside",
+    "shootReserved": "Shoot reserved arrow",
+    "lastShot": "Last arrow shot · {{arrow}}",
+    "loadError": "The quiver could not be loaded.",
+    "actionError": "The action may have changed or could not be confirmed. Check the quiver before trying again.",
+    "retry": "Retry",
+    "arrows": {
+      "bear": { "name": "Bear", "effect": "Stuns an opponent or lands with a heavy, loud blunt impact." },
+      "wolf": { "name": "Wolf", "effect": "Tears into the target like a bite and causes bleeding." },
+      "owl": { "name": "Owl", "effect": "Pierces the sky and lights up dark corners." },
+      "viper": { "name": "Viper", "effect": "Poisons and incapacitates the target." }
+    }
+  },
   "lightBook": {
+    "starterWords": {
+      "label": "Suggested glossary entries",
+      "choose": "Prefill a word",
+      "Lumar": { "meaning": "Light", "description": "Kindle or intensify a light. Illuminate a dark place or guide someone." },
+      "Tuthel": { "meaning": "Protection", "description": "Guard, shelter or preserve. Protect an ally, object or place." },
+      "Vithar": { "meaning": "Life", "description": "Awaken or sustain vitality. Revive someone who is exhausted or begin healing." },
+      "Verath": { "meaning": "Truth", "description": "Reveal a truth or make something hidden perceptible." },
+      "Aurath": { "meaning": "Dawn", "description": "Mark a beginning or open the way to renewal." },
+      "Vinkhar": { "meaning": "Bond", "description": "Make, strengthen, or reveal a bond, union, oath, or attachment." },
+      "Forthar": { "meaning": "Strength", "description": "Strengthen a blow or briefly increase an ally’s physical power." }
+    },
     "title": "Holy Book",
     "knownWords": "Known words",
     "noKnownWords": "No words unlocked.",
@@ -12,12 +88,15 @@
     "createWord": "Create word",
     "unlockWord": "Unlock for this character",
     "wordCreated": "Word added to the catalogue.",
+    "savingWord": "Saving…",
+    "wordUpdated": "{{word}} has been updated.",
     "wordUnlocked": "Word unlocked for this character.",
     "retry": "Try again",
     "errors": {
       "load": "The Holy Book is temporarily unavailable.",
       "catalogue": "Could not load the words of power.",
       "create": "Could not create this word.",
+      "update": "Could not save this word.",
       "duplicate": "This word already exists.",
       "unlock": "Could not unlock this word.",
       "characters": "Could not load the characters."
@@ -641,6 +720,46 @@
     }
   },
   "dashboard": {
+    "workspace": {
+      "title": "GM workspace",
+      "sections": "Administration",
+      "sectionsLong": { "characters": "Characters", "accounts": "Accounts", "catalogues": "Catalogues" },
+      "sectionsShort": { "characters": "Characters", "accounts": "Accounts", "catalogues": "Catalogues" },
+      "newCharacterShort": "New",
+      "findCharacter": "Search for a character or account",
+      "characterFilters": "Character filters",
+      "filters": { "all": "All", "unassigned": "Unassigned", "quiver": "Quiver enabled" },
+      "characterCount_one": "{{count}} character",
+      "characterCount_other": "{{count}} characters",
+      "noCharacters": "No matching characters.",
+      "attachedAccount": "Assigned account",
+      "modules": "Modules",
+      "saving": "Saving…",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "openSheet": "Open sheet",
+      "editSheet": "Edit as GM",
+      "exitEdit": "Exit GM editing",
+      "moreSlots": "Add a slot",
+      "fewerSlots": "Remove a slot",
+      "showKnownWords": "Show known words",
+      "findAccount": "Search for an account",
+      "noAccounts": "No matching accounts.",
+      "manageAccount": "Manage",
+      "manageAccountFor": "Manage {{username}}’s account",
+      "ownedCharacters": "Assigned characters · {{names}}",
+      "confirmRole": "Assign the {{role}} role to {{username}}?",
+      "confirm": "Confirm",
+      "close": "Close",
+      "newWord": "New word",
+      "openLexicon": "Open lexicon",
+      "findWord": "Search for a word",
+      "noWords": "No matching words.",
+      "unlock": "Unlock",
+      "unlockNamed": "Unlock {{word}}",
+      "editWordNamed": "Edit {{word}}",
+      "manageTeams": "Manage companies"
+    },
     "title": "Admin dashboard",
     "subtitle": "Manage table accounts, roles, and character ownership.",
     "manageCharacters": "Manage Characters",

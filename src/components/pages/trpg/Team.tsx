@@ -10,7 +10,7 @@ import teamService from "../../../services/team.service";
 import type { TeamCharacterDto, TeamDto } from "../../../interface/IAddTeam";
 import TeamHealthDashboard from "./TeamHealthDashboard";
 import PageNavigation from "../../navigation/PageNavigation";
-import { readOrigin, withOrigin } from "../../navigation/navigationPaths";
+import { dashboardOrigin, withOrigin } from "../../navigation/navigationPaths";
 import "./team.scss";
 
 const ALLOWED_TEAM_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -257,10 +257,10 @@ export default function Team() {
     if (file) void uploadIllustrationFile(file);
   }
 
-  const fromDashboard = isAdmin && readOrigin(search) === "/dashboard";
+  const fromDashboard = isAdmin ? dashboardOrigin(search) : null;
 
   return (<>
-    <PageNavigation to={fromDashboard ? "/dashboard" : "/teams"} label={t(fromDashboard ? "navigation.backToDashboard" : "teams.returnToTeams")} />
+    <PageNavigation to={fromDashboard ?? "/teams"} label={t(fromDashboard ? "navigation.backToDashboard" : "teams.returnToTeams")} />
     <div className="page">
       {loading && (
         <div className="character-message loading">
@@ -388,7 +388,7 @@ export default function Team() {
           ) : (
             <TeamHealthDashboard
               key={team.uuid}
-              teamHref={withOrigin(`/teams/${encodeURIComponent(team.uuid)}`, fromDashboard ? "/dashboard" : null)}
+              teamHref={withOrigin(`/teams/${encodeURIComponent(team.uuid)}`, fromDashboard)}
               members={team.characters.map((character) => ({
                 slug: character.slug,
                 name: character.name,

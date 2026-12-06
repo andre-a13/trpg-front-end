@@ -1,23 +1,20 @@
 import { useTranslation } from "react-i18next";
-import { useAdminControls } from "../../../admin/useAdminControls";
+import { useLocation } from "react-router";
 import Form from "../../form/Form";
 import PageNavigation from "../../navigation/PageNavigation";
+import { dashboardOrigin } from "../../navigation/navigationPaths";
 import "./create-character.scss";
 
 export default function CreateCharacter() {
   const { t } = useTranslation();
-  const { manageCharactersEnabled } = useAdminControls();
+  const { search } = useLocation();
+  const backTo = dashboardOrigin(search) ?? "/dashboard";
 
   return (
     <>
-      <PageNavigation to="/dashboard" label={t("navigation.backToDashboard")} />
+      <PageNavigation to={backTo} label={t("navigation.backToDashboard")} />
       <div className="page">
-        {manageCharactersEnabled ? <Form /> : (
-          <div className="character-message">
-            <h2>{t("dashboard.manageRequired.title")}</h2>
-            <p>{t("dashboard.manageRequired.body")}</p>
-          </div>
-        )}
+        <Form backTo={backTo} />
       </div>
     </>
   );

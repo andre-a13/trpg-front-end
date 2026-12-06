@@ -10,7 +10,7 @@ import { characterPath } from "../navigation/navigationPaths";
 
 type Stats = { corps: number; mental: number; social: number };
 
-export default function Form() {
+export default function Form({ backTo = "/dashboard" }: { backTo?: string }) {
   const { t } = useTranslation();
   const nameInput = useRef<HTMLInputElement>(null);
   const [name, setName] = useState("");
@@ -210,7 +210,7 @@ export default function Form() {
           <strong>{status}</strong>
           {createdCharacter && (
             <div className="trpg-form__next-actions">
-              <Link to={characterPath(createdCharacter.slug, "/dashboard")}>{t("createCharacter.next.openSheet")}</Link>
+              <Link to={characterPath(createdCharacter.slug, backTo)}>{t("createCharacter.next.openSheet")}</Link>
               <button type="button" onClick={() => { setCreatedCharacter(null); setStatus(null); nameInput.current?.focus(); }}>{t("createCharacter.next.createAnother")}</button>
               <Link to="/teams">{t("createCharacter.next.returnTeams")}</Link>
             </div>

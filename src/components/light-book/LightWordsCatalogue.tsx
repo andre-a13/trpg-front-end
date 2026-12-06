@@ -6,21 +6,21 @@ import type { LightWordResponse } from "../../api/generated/types.gen";
 import { useAuth } from "../../auth/useAuth";
 import lightBookService from "../../services/light-book.service";
 import PageNavigation from "../navigation/PageNavigation";
-import { characterToolReturn, readOrigin } from "../navigation/navigationPaths";
+import MobileSessionNav from "../mobile/MobileSessionNav";
+import useMobileLayout from "../mobile/useMobileLayout";
+import { characterToolReturn, dashboardOrigin } from "../navigation/navigationPaths";
 import LightBookManagement from "./LightBookManagement";
 import LightWordPage from "./LightWordPage";
 import "./light-book.scss";
 
 const WORDS_PER_PAGE = 4;
-const PAGES_PER_SPREAD = 2;
-const WORDS_PER_SPREAD = WORDS_PER_PAGE * PAGES_PER_SPREAD;
 
-function Catalogue({ canManage, requestedWord }: { canManage: boolean; requestedWord: string | null }) {
+function Catalogue({ canManage, requestedWord, mobile }: { canManage: boolean; requestedWord: string | null; mobile: boolean }) {
   const { t } = useTranslation();
   const [words, setWords] = useState<(LightWordResponse | null)[] | null>(null);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [browsedSpread, setBrowsedSpread] = useState<number | null>(null);
+  const [browsedPage, setBrowsedPage] = useState<number | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -33,17 +33,21 @@ function Catalogue({ canManage, requestedWord }: { canManage: boolean; requested
   }, [attempt]);
 
   const entryCount = words?.length ?? 0;
-  const spreadCount = Math.ceil(entryCount / WORDS_PER_SPREAD);
+  const pageCount = Math.ceil(entryCount / WORDS_PER_PAGE);
   const selectedIndex = requestedWord === null ? -1 : words?.findIndex((entry) => entry?.id.toString() === requestedWord) ?? -1;
   const selectedWordId = words?.[selectedIndex]?.id;
-  const spread = browsedSpread ?? Math.floor(Math.max(0, selectedIndex) / WORDS_PER_SPREAD);
-  const firstPage = spread * PAGES_PER_SPREAD + 1;
-  const offset = spread * WORDS_PER_SPREAD;
-  const lastPage = Math.min(firstPage + 1, Math.ceil(entryCount / WORDS_PER_PAGE));
+  const activePage = browsedPage ?? Math.floor(Math.max(0, selectedIndex) / WORDS_PER_PAGE);
+  const pagesPerView = mobile ? 1 : 2;
+  const start = Math.floor(activePage / pagesPerView) * pagesPerView;
+  const firstPage = start + 1;
+  const lastPage = Math.min(start + pagesPerView, pageCount);
 
   return (
-    <main className="light-catalogue">
-      <header className="light-catalogue__header"><h1>{t("lightBook.catalogue.title")}</h1></header>
+    <main className={`light-catalogue${mobile ? " light-catalogue--mobile" : ""}`}>
+      <header className="light-catalogue__header">
+        {mobile && <p className="light-catalogue__eyebrow">{t("lightBook.title")}</p>}
+        <h1>{t(mobile ? "mobile.light.title" : "lightBook.catalogue.title")}</h1>
+      </header>
       {error && (
         <p role="alert">
           {t("lightBook.errors.catalogue")} <button type="button" onClick={() => { setError(false); setAttempt((count) => count + 1); }}>{t("lightBook.retry")}</button>
@@ -52,25 +56,40 @@ function Catalogue({ canManage, requestedWord }: { canManage: boolean; requested
       {!words && !error && <p role="status">{t("common.loading")}</p>}
       {words && (
         <>
-          <div className="light-catalogue__book">
-            <LightWordPage pageNumber={firstPage} words={words.slice(offset, offset + WORDS_PER_PAGE)} selectedWordId={selectedWordId} />
-            <LightWordPage pageNumber={firstPage + 1} words={words.slice(offset + WORDS_PER_PAGE, offset + WORDS_PER_SPREAD)} selectedWordId={selectedWordId} />
-            {!entryCount && <p className="light-catalogue__empty">{t("lightBook.catalogue.empty")}</p>}
-          </div>
-          {spreadCount > 1 && (
+          {mobile && entryCount === 0 ? <p>{t("lightBook.catalogue.empty")}</p> : (
+            <div className="light-catalogue__book">
+              {Array.from({ length: pagesPerView }, (_, index) => {
+                const page = start + index;
+                const offset = page * WORDS_PER_PAGE;
+                return (
+                  <LightWordPage
+                    key={page}
+                    pageNumber={page + 1}
+                    words={words.slice(offset, offset + WORDS_PER_PAGE)}
+                    selectedWordId={selectedWordId}
+                    compact={mobile}
+                  />
+                );
+              })}
+              {entryCount === 0 && <p className="light-catalogue__empty">{t("lightBook.catalogue.empty")}</p>}
+            </div>
+          )}
+          {pageCount > pagesPerView && (
             <nav className="light-catalogue__navigation" aria-label={t("lightBook.catalogue.navigation")}>
-              <button type="button" disabled={spread === 0} onClick={() => setBrowsedSpread(spread - 1)}>
-                <ChevronLeft size={18} aria-hidden="true" />{t("lightBook.catalogue.previous")}
+              <button type="button" aria-label={t("lightBook.catalogue.previous")} disabled={start === 0} onClick={() => setBrowsedPage(start - pagesPerView)}>
+                <ChevronLeft size={18} aria-hidden="true" />{!mobile && t("lightBook.catalogue.previous")}
               </button>
-              <p role="status">{t(firstPage === lastPage ? "lightBook.catalogue.page" : "lightBook.catalogue.pageRange", { number: firstPage, start: firstPage, end: lastPage })}</p>
-              <button type="button" disabled={spread >= spreadCount - 1} onClick={() => setBrowsedSpread(spread + 1)}>
-                {t("lightBook.catalogue.next")}<ChevronRight size={18} aria-hidden="true" />
+              <p role="status">{mobile
+                ? t("mobile.light.page", { number: firstPage, total: pageCount })
+                : t(firstPage === lastPage ? "lightBook.catalogue.page" : "lightBook.catalogue.pageRange", { number: firstPage, start: firstPage, end: lastPage })}</p>
+              <button type="button" aria-label={t("lightBook.catalogue.next")} disabled={lastPage >= pageCount} onClick={() => setBrowsedPage(start + pagesPerView)}>
+                {!mobile && t("lightBook.catalogue.next")}<ChevronRight size={18} aria-hidden="true" />
               </button>
             </nav>
           )}
           {canManage && (
             <LightBookManagement words={words.filter((word) => word !== null)} onCreate={(word) => {
-              setBrowsedSpread(Math.floor(entryCount / WORDS_PER_SPREAD));
+              setBrowsedPage(Math.floor(entryCount / WORDS_PER_PAGE));
               setWords((current) => [...(current ?? []), word]);
             }} />
           )}
@@ -82,24 +101,27 @@ function Catalogue({ canManage, requestedWord }: { canManage: boolean; requested
 
 export default function LightWordsCatalogue() {
   const { t } = useTranslation();
+  const mobile = useMobileLayout();
   const { user } = useAuth();
   const { search } = useLocation();
   const [params] = useSearchParams();
   const requestedWord = params.get("word");
   const canManage = user?.role === "admin";
   const sheetReturn = characterToolReturn(search, canManage, "light-book");
-  const dashboardReturn = canManage && readOrigin(search) === "/dashboard";
+  const dashboardReturn = canManage ? dashboardOrigin(search) : null;
   return (
-    <>
+    <div className="mobile-route mobile-route--light">
       <PageNavigation
-        to={sheetReturn ?? (dashboardReturn ? "/dashboard" : "/")}
+        to={sheetReturn ?? dashboardReturn ?? "/"}
         label={t(sheetReturn ? "navigation.backToSheet" : dashboardReturn ? "navigation.backToDashboard" : "navigation.home")}
       />
       <Catalogue
         key={JSON.stringify([user?.id, user?.role, requestedWord])}
         canManage={canManage}
         requestedWord={requestedWord}
+        mobile={mobile}
       />
-    </>
+      {mobile && <MobileSessionNav current="tools" sheetTo={sheetReturn ?? undefined} />}
+    </div>
   );
 }

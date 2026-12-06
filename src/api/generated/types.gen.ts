@@ -269,6 +269,10 @@ export type CharacterDetailResponse = {
      */
     portraitUrl: string | null;
     /**
+     * Quiverenabled
+     */
+    quiverEnabled?: boolean;
+    /**
      * Race
      */
     race: string;
@@ -442,6 +446,10 @@ export type CharacterSummaryResponse = {
      * Portraiturl
      */
     portraitUrl: string | null;
+    /**
+     * Quiverenabled
+     */
+    quiverEnabled?: boolean;
     /**
      * Race
      */
@@ -1427,6 +1435,66 @@ export type LightWordResponse = {
      * Name
      */
     name: string;
+};
+
+/**
+ * LightWordUpdate
+ */
+export type LightWordUpdate = {
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * QuiverActionRequest
+ */
+export type QuiverActionRequest = {
+    /**
+     * Action
+     */
+    action: 'shoot_next' | 'reserve_next' | 'shoot_reserved';
+    /**
+     * Revision
+     */
+    revision: number;
+};
+
+/**
+ * QuiverResponse
+ */
+export type QuiverResponse = {
+    /**
+     * Arrows
+     */
+    arrows: Array<'bear' | 'wolf' | 'owl' | 'viper'>;
+    /**
+     * Lastshot
+     */
+    lastShot: 'bear' | 'wolf' | 'owl' | 'viper' | null;
+    /**
+     * Reserved
+     */
+    reserved: 'bear' | 'wolf' | 'owl' | 'viper' | null;
+    /**
+     * Revision
+     */
+    revision: number;
+};
+
+/**
+ * QuiverSettings
+ */
+export type QuiverSettings = {
+    /**
+     * Enabled
+     */
+    enabled: boolean;
 };
 
 /**
@@ -3187,6 +3255,132 @@ export type CharactersCreatePortraitUploadResponses = {
 
 export type CharactersCreatePortraitUploadResponse = CharactersCreatePortraitUploadResponses[keyof CharactersCreatePortraitUploadResponses];
 
+export type QuiversGetData = {
+    body?: never;
+    path: {
+        /**
+         * Slug
+         */
+        slug: string;
+    };
+    query?: never;
+    url: '/characters/{slug}/quiver';
+};
+
+export type QuiversGetErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ApiError;
+    /**
+     * Not Found
+     */
+    404: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type QuiversGetError = QuiversGetErrors[keyof QuiversGetErrors];
+
+export type QuiversGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: QuiverResponse;
+};
+
+export type QuiversGetResponse = QuiversGetResponses[keyof QuiversGetResponses];
+
+export type QuiversSetEnabledData = {
+    body: QuiverSettings;
+    path: {
+        /**
+         * Slug
+         */
+        slug: string;
+    };
+    query?: never;
+    url: '/characters/{slug}/quiver';
+};
+
+export type QuiversSetEnabledErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ApiError;
+    /**
+     * Forbidden
+     */
+    403: ApiError;
+    /**
+     * Not Found
+     */
+    404: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type QuiversSetEnabledError = QuiversSetEnabledErrors[keyof QuiversSetEnabledErrors];
+
+export type QuiversSetEnabledResponses = {
+    /**
+     * Successful Response
+     */
+    200: QuiverSettings;
+};
+
+export type QuiversSetEnabledResponse = QuiversSetEnabledResponses[keyof QuiversSetEnabledResponses];
+
+export type QuiversApplyActionData = {
+    body: QuiverActionRequest;
+    path: {
+        /**
+         * Slug
+         */
+        slug: string;
+    };
+    query?: never;
+    url: '/characters/{slug}/quiver/actions';
+};
+
+export type QuiversApplyActionErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ApiError;
+    /**
+     * Forbidden
+     */
+    403: ApiError;
+    /**
+     * Not Found
+     */
+    404: ApiError;
+    /**
+     * Conflict
+     */
+    409: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type QuiversApplyActionError = QuiversApplyActionErrors[keyof QuiversApplyActionErrors];
+
+export type QuiversApplyActionResponses = {
+    /**
+     * Successful Response
+     */
+    200: QuiverResponse;
+};
+
+export type QuiversApplyActionResponse = QuiversApplyActionResponses[keyof QuiversApplyActionResponses];
+
 export type SystemHealthData = {
     body?: never;
     path?: never;
@@ -3453,6 +3647,52 @@ export type LightWordsCreateResponses = {
 };
 
 export type LightWordsCreateResponse = LightWordsCreateResponses[keyof LightWordsCreateResponses];
+
+export type LightWordsUpdateData = {
+    body: LightWordUpdate;
+    path: {
+        /**
+         * Word Id
+         */
+        word_id: number;
+    };
+    query?: never;
+    url: '/light/words/{word_id}';
+};
+
+export type LightWordsUpdateErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ApiError;
+    /**
+     * Forbidden
+     */
+    403: ApiError;
+    /**
+     * Not Found
+     */
+    404: ApiError;
+    /**
+     * Conflict
+     */
+    409: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type LightWordsUpdateError = LightWordsUpdateErrors[keyof LightWordsUpdateErrors];
+
+export type LightWordsUpdateResponses = {
+    /**
+     * Successful Response
+     */
+    200: LightWordResponse;
+};
+
+export type LightWordsUpdateResponse = LightWordsUpdateResponses[keyof LightWordsUpdateResponses];
 
 export type TeamsListData = {
     body?: never;

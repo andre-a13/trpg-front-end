@@ -24,6 +24,7 @@ export default class Character {
     noteTabs: CharacterNoteDto[] = [];
     hearthstomancer: HearthstomancerStatusDto = { configured: false, enabled: false };
     invengineerEnabled: boolean = false;
+    quiverEnabled: boolean = false;
     constructor(data: CharacterDto | Character) {
         this.id = data.id;
         this.name = data.name;
@@ -46,6 +47,7 @@ export default class Character {
         this.inventoryCategories = data.inventoryCategories ?? [];
         this.hearthstomancer = data.hearthstomancer ?? { configured: false, enabled: false };
         this.invengineerEnabled = data.invengineerEnabled ?? false;
+        this.quiverEnabled = data.quiverEnabled ?? false;
 
     }
 

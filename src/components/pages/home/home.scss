@@ -256,47 +256,92 @@
   to { opacity: 1; }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 700px) {
   .portal-home {
-    min-height: max(680px, 100svh);
+    min-height: 100dvh;
+    background: #101b13;
+
+    &::after {
+      background: linear-gradient(180deg, #0a120e4f, transparent 30%, #0b150f3b 48%, #101b13 79%);
+    }
   }
 
+  .portal-home__backdrop {
+    inset: 0;
+    background: url("/assets/clairiere-des-compagnons.webp") top center / auto 83% no-repeat;
+    filter: none;
+  }
   .portal-home__header {
-    padding: .85rem 1rem;
+    min-height: 57px;
+    padding: max(6px, env(safe-area-inset-top, 0px)) var(--mobile-gutter) 6px;
+    justify-content: space-between;
     gap: .5rem;
+    background: linear-gradient(180deg, #07100cd9, #09130d33);
+  }
+
+  .portal-home__mobile-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 1.1rem var(--mobile-serif);
+
+    img { border: 1px solid #9c7143; border-radius: 8px; }
   }
 
   .portal-home__account {
     gap: .2rem;
-
-    > a, > button { width: 30px; }
+    > a, > button { width: 44px; height: 44px; color: var(--mobile-paper); }
   }
 
+  .portal-home__stage { place-items: end center; min-height: 0; }
   .portal-home__content {
-    width: calc(100% - 3.5rem);
-    min-height: 450px;
-    height: min(72svh, 700px);
-    padding-top: 3rem;
-    padding-bottom: 1rem;
+    width: min(24rem, 100%);
+    min-height: 0;
+    height: auto;
+    padding: clamp(72px, 26vh, 220px) var(--mobile-gutter) 0;
+  }
+
+  .portal-home__mobile-intro {
+    > p { margin: 0 auto; max-width: 26ch; color: #e4dbca; line-height: 1.5; }
+    > p:first-child { max-width: none; color: #ffda9d; font-size: .73rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+    > h1 {
+      margin: .8rem 0 .65rem;
+      font: clamp(2.2rem, 10.6vw, 2.85rem) / 1 var(--mobile-serif);
+      text-shadow: 0 2px 14px #000b;
+      text-wrap: balance;
+    }
   }
 
   .portal-home__entrance {
-    width: min(270px, 100%);
+    width: min(100%, 22rem);
+    padding-top: 1.2rem;
   }
 
   .portal-home__enter {
-    font-size: .86rem;
-    gap: .5rem;
+    flex-direction: row-reverse;
+    border: 1px solid #e4ab70;
+    border-radius: 8px;
+    box-shadow: inset 0 1px #fff3, 0 4px 12px #08070354;
+    background: var(--mobile-copper-fill);
+    color: #21190f;
+    font-family: inherit;
+    font-weight: 750;
+    font-size: .98rem;
+    line-height: 1.2;
+    letter-spacing: 0;
+
+    &:hover { background: linear-gradient(180deg, #ffe1ae, #d79d61); color: #21190f; }
   }
 
+  .portal-home__session { padding-top: 3px; min-height: 0; font-size: .86rem; }
+  .portal-home__session a { min-height: 44px; color: var(--mobile-gold); }
   .portal-home__footer {
-    padding: .7rem 1rem 1rem;
-    gap: .8rem;
+    justify-content: center;
+    padding: .3rem var(--mobile-gutter) max(.6rem, env(safe-area-inset-bottom, 0px));
   }
-
 }
 
-@media (max-height: 650px) and (min-width: 601px) {
+@media (max-height: 650px) and (min-width: 701px) {
   .portal-home {
     min-height: 600px;
   }

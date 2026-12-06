@@ -5,6 +5,7 @@ import {
   lightBooksUnlockWord,
   lightWordsCreate,
   lightWordsList,
+  lightWordsUpdate,
 } from "../api/generated/sdk.gen";
 import { apiOptions } from "./api";
 
@@ -23,6 +24,9 @@ export default {
   },
   async createWord(name: string, description: string) {
     return (await lightWordsCreate({ ...apiOptions, body: { name, description } })).data;
+  },
+  async updateWord(wordId: number, name: string, description: string) {
+    return (await lightWordsUpdate({ ...apiOptions, path: { word_id: wordId }, body: { name, description } })).data;
   },
   async unlockWord(slug: string, wordId: number) {
     await lightBooksUnlockWord({ ...apiOptions, path: { slug, word_id: wordId } });

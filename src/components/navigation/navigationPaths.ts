@@ -22,6 +22,11 @@ export function readOrigin(search: string): string | null {
   return safeInternalPath(new URLSearchParams(search).get("from"));
 }
 
+export function dashboardOrigin(search: string): string | null {
+  const origin = readOrigin(search);
+  return origin?.split(/[?#]/, 1)[0] === "/dashboard" ? origin : null;
+}
+
 function safeAuthDestination(value: string | null | undefined): string | null {
   const target = safeInternalPath(value);
   if (!target) return null;
@@ -56,18 +61,19 @@ export function characterParent(search: string, mayOpenDashboard: boolean): stri
   if (!origin) return null;
   const url = new URL(origin, internalOrigin);
   const pathname = url.pathname.replace(/\/$/, "");
-  if (pathname === "/teams" || (pathname === "/dashboard" && mayOpenDashboard)) return pathname;
+  if (pathname === "/dashboard" && mayOpenDashboard) return `${pathname}${url.search}`;
+  if (pathname === "/teams") return withOrigin(pathname, mayOpenDashboard ? dashboardOrigin(url.search) : null);
   if (pathname === "/characters") return characterListPath(readCharacterListPage(url.search));
   if (/^\/teams\/(?!create$)[^/]+$/i.test(pathname)) {
-    return withOrigin(pathname, mayOpenDashboard && readOrigin(url.search) === "/dashboard" ? "/dashboard" : null);
+    return withOrigin(pathname, mayOpenDashboard ? dashboardOrigin(url.search) : null);
   }
   return null;
 }
 
 type CharacterModule = "light-book" | "deck";
 
-export function characterPath(slug: string, parent?: string | null, module?: CharacterModule): string {
-  return withOrigin(`/characters/${encodeURIComponent(slug)}${module ? `#${module}` : ""}`, parent);
+export function characterPath(slug: string, parent?: string | null, module?: CharacterModule, edit = false): string {
+  return withOrigin(`/characters/${encodeURIComponent(slug)}${edit ? "?edit=1" : ""}${module ? `#${module}` : ""}`, parent);
 }
 
 export function characterToolReturn(search: string, mayOpenDashboard: boolean, module: CharacterModule, expectedSlug?: string): string | null {
@@ -80,7 +86,8 @@ export function characterToolReturn(search: string, mayOpenDashboard: boolean, m
   try {
     const slug = decodeURIComponent(segment);
     if (slug.toLowerCase() === "new" || slug.includes("/") || (expectedSlug && slug !== expectedSlug)) return null;
-    return characterPath(slug, characterParent(parentSearch, mayOpenDashboard), module);
+    const edit = mayOpenDashboard && new URLSearchParams(parentSearch).get("edit") === "1";
+    return characterPath(slug, characterParent(parentSearch, mayOpenDashboard), module, edit);
   } catch {
     return null;
   }

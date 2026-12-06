@@ -1,11 +1,13 @@
 import React from "react";
 import { MoreVertical, Pencil, RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Link, useLocation } from "react-router";
 import "./character-card.scss";
 import "./identity/identity.scss";
 import "./stats/stats.scss";
 import "./portrait/portrait.scss";
 import "./skills/skills.scss";
+import "../mobile/mobile-character.scss";
 
 import { Identity } from "./identity/Identity";
 import { Stats } from "./stats/Stats";
@@ -26,7 +28,11 @@ import inventoryTableService from "../../services/inventory-table.service";
 import DeckModule from "../hearthstone-deck/DeckModule";
 import InventionsModule from "../inventions/InventionsModule";
 import LightBookModule from "../light-book/LightBookModule";
+import QuiverModule from "../quiver/QuiverModule";
 import type { LightBookResponse } from "../../api/generated/types.gen";
+
+const mobileSections = ["combat", "skills", "inventory", "notes"] as const;
+export type MobileSheetSection = typeof mobileSections[number];
 
 interface CharacterCardProps {
     character: Character;
@@ -38,6 +44,7 @@ interface CharacterCardProps {
     canEdit?: boolean;
     designMode?: boolean;
     onToggleDesignMode?: () => void;
+    mobileSection?: MobileSheetSection;
 }
 
 export const CharacterCard: React.FC<CharacterCardProps> = ({
@@ -50,8 +57,10 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
     canEdit = false,
     designMode = false,
     onToggleDesignMode,
+    mobileSection,
 }) => {
     const { t } = useTranslation();
+    const { search } = useLocation();
     const workbenchRef = React.useRef<HTMLDivElement | null>(null);
     const createCategoryModalRef = React.useRef<ModalHandle>(null);
     const backgroundUploadModalRef = React.useRef<ModalHandle>(null);
@@ -76,9 +85,12 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
         resetLayout,
     } = useCharacterSheetLayout(character.slug, categoryModuleIds);
     const lightBookLayout = layout["light-book"];
-    const workbenchStyle = lightBook
-        ? { "--light-book-bottom": `${lightBookLayout.y + lightBookLayout.height + 16}px` } as React.CSSProperties
-        : undefined;
+    const hasQuiver = character.quiverEnabled;
+    const optionalModuleBottom = Math.max(
+        lightBook ? lightBookLayout.y + lightBookLayout.height : 0,
+        hasQuiver ? layout.quiver.y + layout.quiver.height : 0,
+    );
+    const workbenchStyle = { "--optional-module-bottom": `${optionalModuleBottom + 16}px` } as React.CSSProperties;
     const {
         stats,
         primarySkills,
@@ -100,6 +112,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
         moveSecondarySkill,
         increaseHp,
         decreaseHp,
+        isHpUpdating,
         uploadPortrait,
         uploadBackground,
         removeBackground,
@@ -115,8 +128,10 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
         workbenchRef,
         onBringToFront: bringModuleToFront,
         onLayoutChange: updateModuleLayout,
-        editable: true,
+        editable: !mobileSection,
+        stacked: Boolean(mobileSection),
     };
+    const hideSection = (section: MobileSheetSection) => Boolean(mobileSection && mobileSection !== section);
 
     const openCreateCategoryModal = () => {
         setActionMenuOpen(false);
@@ -179,7 +194,13 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
             <header className="ccard-topbar">
                 <div className="ccard-heading">
                     <div className="ccard-titleGroup">
+                        {mobileSection && localPortraitUrl && <img className="ccard-titlePortrait" src={localPortraitUrl} alt="" />}
+                        {mobileSection && <p className="ccard-mobileEyebrow">{t("characterCard.sheetLabel")}</p>}
                         <h1 className="ccard-title">{character.name}</h1>
+                        {mobileSection && <p className="ccard-mobileIdentity">
+                            {character.race}
+                            {character.teams[0] && <Link to={`/teams/${encodeURIComponent(character.teams[0].uuid)}`}>{character.teams[0].name}</Link>}
+                        </p>}
                     </div>
                     <div className="ccard-statusDock" aria-label={t("characterCard.statusLabel")}>
                         <HpBadge
@@ -190,6 +211,8 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
                             onIncreaseHp={canEdit ? increaseHp : undefined}
                             onDecreaseHp={canEdit ? decreaseHp : undefined}
                             label={t("characterCard.hp.label")}
+                            inlineControls={Boolean(mobileSection)}
+                            pending={isHpUpdating}
                         />
                     </div>
                 </div>
@@ -203,7 +226,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
                             {t(`characterCard.save.${saveStatus.status}`)}
                         </span>
                     </div>
-                    <button
+                    {!mobileSection && <button
                         type="button"
                         className="ccard-iconButton"
                         aria-label={t("characterCard.actions.resetLayout")}
@@ -211,7 +234,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
                         onClick={resetLayout}
                     >
                         <RotateCcw size={17} strokeWidth={2.2} aria-hidden="true" />
-                    </button>
+                    </button>}
                     {canEdit && (
                         <button
                             type="button"
@@ -259,12 +282,26 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
                 </div>
             </header>
 
+            {mobileSection && (
+                <nav className="ccard-mobileSections" aria-label={t("mobile.sheet.sections")}>
+                    {mobileSections.map((section) => (
+                        <Link
+                            key={section}
+                            to={{ search, hash: section === "combat" ? "" : `#${section}` }}
+                            preventScrollReset
+                            aria-current={section === mobileSection ? "page" : undefined}
+                        >
+                            <span>{t(section === "combat" ? "mobile.sheet.combat" : `characterCard.modules.${section}`)}</span>
+                        </Link>
+                    ))}
+                </nav>
+            )}
             <div className="ccard-workbench" ref={workbenchRef} style={workbenchStyle}>
-                <SheetModule id="identity" title={t("characterCard.modules.identity")} layout={layout.identity} {...moduleControls}>
+                <SheetModule id="identity" title={t("characterCard.modules.identity")} layout={layout.identity} hidden={Boolean(mobileSection)} {...moduleControls}>
                     <Identity race={character.race} firstTeam={character.teams[0]} />
                 </SheetModule>
 
-                <SheetModule id="portrait" title={t("characterCard.modules.portrait")} layout={layout.portrait} {...moduleControls}>
+                <SheetModule id="portrait" title={t("characterCard.modules.portrait")} layout={layout.portrait} hidden={Boolean(mobileSection && (!contentEditMode || mobileSection !== "combat"))} {...moduleControls}>
                     <Portrait
                         src={localPortraitUrl}
                         editable={contentEditMode}
@@ -274,7 +311,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
                     />
                 </SheetModule>
 
-                <SheetModule id="notes" title={t("characterCard.modules.notes")} layout={layout.notes} {...moduleControls}>
+                <SheetModule id="notes" title={t("characterCard.modules.notes")} layout={layout.notes} hidden={hideSection("notes")} {...moduleControls}>
                     <Notes
                         slug={character.slug}
                         notes={character.notes}
@@ -286,11 +323,11 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
                     />
                 </SheetModule>
 
-                <SheetModule id="stats" title={t("characterCard.modules.stats")} layout={layout.stats} {...moduleControls}>
+                <SheetModule id="stats" title={t("characterCard.modules.stats")} layout={layout.stats} hidden={hideSection("combat")} {...moduleControls}>
                     <Stats values={stats} editable={contentEditMode} onChange={updateStat} />
                 </SheetModule>
 
-                <SheetModule id="skills" title={t("characterCard.modules.skills")} layout={layout.skills} {...moduleControls}>
+                <SheetModule id="skills" title={t("characterCard.modules.skills")} layout={layout.skills} hidden={hideSection("skills")} {...moduleControls}>
                     <Skills
                         primary={primarySkills}
                         secondary={secondarySkills}
@@ -305,24 +342,30 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
                     />
                 </SheetModule>
 
-                <SheetModule id="inventory" title={t("characterCard.modules.inventory")} layout={layout.inventory} {...moduleControls}>
+                <SheetModule id="inventory" title={t("characterCard.modules.inventory")} layout={layout.inventory} hidden={hideSection("inventory")} {...moduleControls}>
                     <Inventory slug={character.slug} items={character.inventory ?? []} gold={character.gold} refresh={refresh} saveStatus={saveStatus} editable={canEdit} />
                 </SheetModule>
 
                 {character.hearthstomancer.configured && (
-                    <SheetModule id="deck" title={t("characterCard.modules.deck")} layout={layout.deck} {...moduleControls}>
+                    <SheetModule id="deck" title={t("characterCard.modules.deck")} layout={layout.deck} hidden={hideSection("combat")} {...moduleControls}>
                         <DeckModule slug={character.slug} sheetHref={sheetHref} />
                     </SheetModule>
                 )}
 
+                {hasQuiver && (
+                    <SheetModule id="quiver" title={t("quiver.title")} layout={layout.quiver} hidden={hideSection("combat")} {...moduleControls}>
+                        <QuiverModule key={character.id} slug={character.slug} canPlay={canEdit} />
+                    </SheetModule>
+                )}
+
                 {character.invengineerEnabled && (
-                    <SheetModule id="inventions" title={t("characterCard.modules.inventions")} layout={layout.inventions} {...moduleControls}>
+                    <SheetModule id="inventions" title={t("characterCard.modules.inventions")} layout={layout.inventions} hidden={hideSection("combat")} {...moduleControls}>
                         <InventionsModule key={character.id} characterId={character.id} slug={character.slug} />
                     </SheetModule>
                 )}
 
                 {lightBook && (
-                    <SheetModule id="light-book" title={t("lightBook.title")} layout={lightBookLayout} {...moduleControls}>
+                    <SheetModule id="light-book" title={t("lightBook.title")} layout={lightBookLayout} hidden={hideSection("combat")} {...moduleControls}>
                         <LightBookModule book={lightBook} sheetHref={sheetHref} />
                     </SheetModule>
                 )}
@@ -337,6 +380,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
                             title={category.name}
                             layout={layout[moduleId] ?? createDefaultDynamicLayout(index)}
                             className="ccard-module--inventory-category"
+                            hidden={hideSection("inventory")}
                             {...moduleControls}
                         >
                             <InventoryCategorySheet

@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { UserRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useAdminControls } from "../../../admin/useAdminControls";
 import teamService from "../../../services/team.service";
-import { characterPath } from "../../navigation/navigationPaths";
+import { characterPath, dashboardOrigin, withOrigin } from "../../navigation/navigationPaths";
 import PageNavigation from "../../navigation/PageNavigation";
 import LanguageSwitch from "../../language-switch/LanguageSwitch";
 import type { TeamDto } from "../../../interface/IAddTeam";
@@ -13,7 +13,9 @@ import "./teams.scss";
 
 export default function Teams() {
   const { t } = useTranslation();
-  const { isAdmin, manageCharactersEnabled } = useAdminControls();
+  const { isAdmin, manageCharactersEnabled, setManageCharactersEnabled } = useAdminControls();
+  const { search } = useLocation();
+  const fromDashboard = isAdmin ? dashboardOrigin(search) : null;
   const [teams, setTeams] = useState<TeamDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -68,14 +70,18 @@ export default function Teams() {
 
   return (
     <>
-      <PageNavigation to="/" label={t("navigation.home")} />
+      <PageNavigation to={fromDashboard ?? "/"} label={t(fromDashboard ? "navigation.backToDashboard" : "navigation.home")} />
       <main className="page teams-page">
         <section className="teams-list">
           <header className="teams-list__header">
             <h1>{t("teams.title")}</h1>
             <div className="teams-list__actions">
               <Link className="teams-list__text-link" to="/characters">{t("navigation.characters")}</Link>
-              {isAdmin && manageCharactersEnabled && <Link className="teams-list__create" to="/teams/create">{t("teams.create")}</Link>}
+              {isAdmin && (
+                <button className="teams-list__text-link teams-list__manage" type="button" aria-pressed={manageCharactersEnabled}
+                  onClick={() => setManageCharactersEnabled(!manageCharactersEnabled)}>{t("dashboard.workspace.manageTeams")}</button>
+              )}
+              {isAdmin && manageCharactersEnabled && <Link className="teams-list__create" to={withOrigin("/teams/create", fromDashboard)}>{t("teams.create")}</Link>}
             </div>
           </header>
 
@@ -108,7 +114,7 @@ export default function Teams() {
                     <div className="team-card__body">
                       <div className="team-card__heading">
                         <h3>
-                          <Link to={`/teams/${team.uuid}`}>{team.name}</Link>
+                          <Link to={withOrigin(`/teams/${team.uuid}`, fromDashboard)}>{team.name}</Link>
                         </h3>
                         <span className="team-card__meta">{t("teams.memberCount", { count: team.characters?.length ?? 0 })}</span>
                       </div>
@@ -121,7 +127,7 @@ export default function Teams() {
 
                             return (
                               <div className="team-card__character-row" key={character.id}>
-                                <Link to={characterPath(character.slug, "/teams")}>
+                                <Link to={characterPath(character.slug, withOrigin("/teams", fromDashboard))}>
                                   <span className="team-card__portrait" aria-hidden="true">
                                     <UserRound size={16} />
                                     <img src={portraitUrl} alt="" onError={(event) => { event.currentTarget.hidden = true; }} />
@@ -146,7 +152,7 @@ export default function Teams() {
                             );
                           })}
                           {team.characters.length > 6 && (
-                            <Link className="team-card__more" to={`/teams/${team.uuid}`}>
+                            <Link className="team-card__more" to={withOrigin(`/teams/${team.uuid}`, fromDashboard)}>
                               {t("teams.moreMembers", { count: team.characters.length - 6 })}
                             </Link>
                           )}
@@ -155,7 +161,7 @@ export default function Teams() {
                         <p className="team-card__empty">{t("teams.noCharacters")}</p>
                       )}
 
-                      <Link className="team-card__open" to={`/teams/${team.uuid}`}>
+                      <Link className="team-card__open" to={withOrigin(`/teams/${team.uuid}`, fromDashboard)}>
                         {t("teams.openTeam")}
                       </Link>
                     </div>

@@ -1,0 +1,99 @@
+.quiver {
+    display: grid;
+    gap: 12px;
+    color: var(--parchment-ink);
+
+    p { margin: 0; }
+
+    &__queue {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 4px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            display: grid;
+            justify-items: center;
+            align-content: center;
+            padding: 4px 2px;
+            border: 1px solid var(--parchment-line);
+            border-radius: 6px;
+            background: rgb(255 255 255 / 28%);
+        }
+
+        li[aria-current="true"] {
+            border-color: #376438;
+            background: #dce5ca;
+        }
+    }
+
+    img {
+        display: block;
+        max-width: 100%;
+        object-fit: contain;
+    }
+
+    &__arrow-name {
+        font-size: .68rem;
+        overflow-wrap: anywhere;
+        text-align: center;
+    }
+
+    &__slots {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+        gap: 8px;
+
+        section {
+            padding: 8px;
+            border: 1px solid var(--parchment-line);
+            border-radius: 6px;
+        }
+
+        h3 {
+            margin: 0 0 5px;
+            font-size: .82rem;
+        }
+    }
+
+    &__effect {
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        font-size: .8rem;
+        line-height: 1.4;
+
+        img { flex: 0 0 32px; }
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    button {
+        padding: 6px 9px;
+        border: 1px solid #376438;
+        border-radius: 5px;
+        background: #e0e8d2;
+        color: #23391f;
+        font: inherit;
+        font-size: .76rem;
+        cursor: pointer;
+
+        &:first-child:not(:disabled) {
+            background: #355635;
+            color: #fff;
+        }
+
+        &:disabled {
+            opacity: .48;
+            cursor: default;
+        }
+    }
+
+    &__last { font-size: .8rem; }
+}

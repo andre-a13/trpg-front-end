@@ -2,21 +2,19 @@ import React, { useRef, useState } from "react";
 import axios from "axios";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
-import { useAdminControls } from "../../../admin/useAdminControls";
 import teamService from "../../../services/team.service";
 import type { IAddTeam } from "../../../interface/IAddTeam";
 import PageNavigation from "../../navigation/PageNavigation";
-import { readOrigin, withOrigin } from "../../navigation/navigationPaths";
+import { dashboardOrigin, withOrigin } from "../../navigation/navigationPaths";
 import "./create-team.scss";
 
 export default function CreateTeam() {
   const { t } = useTranslation();
-  const { manageCharactersEnabled } = useAdminControls();
   const { search } = useLocation();
   const nameInput = useRef<HTMLInputElement>(null);
-  const fromDashboard = readOrigin(search) === "/dashboard";
-  const backTo = fromDashboard || !manageCharactersEnabled ? "/dashboard" : "/teams";
-  const backLabel = t(backTo === "/dashboard" ? "navigation.backToDashboard" : "teams.returnToTeams");
+  const fromDashboard = dashboardOrigin(search);
+  const backTo = fromDashboard ?? "/teams";
+  const backLabel = t(fromDashboard ? "navigation.backToDashboard" : "teams.returnToTeams");
   const [uuid, setUuid] = useState("");
   const [name, setName] = useState("");
   const [illustrationUrl, setIllustrationUrl] = useState("");
@@ -48,18 +46,6 @@ export default function CreateTeam() {
       }
       setStatus(t("createTeam.failed"));
     }
-  }
-
-  if (!manageCharactersEnabled) {
-    return (<>
-      <PageNavigation to={backTo} label={backLabel} />
-      <div className="page">
-        <div className="character-message">
-          <h2>{t("dashboard.manageRequired.title")}</h2>
-          <p>{t("dashboard.manageRequired.body")}</p>
-        </div>
-      </div>
-    </>);
   }
 
   return (<>
@@ -102,7 +88,7 @@ export default function CreateTeam() {
             <strong>{status}</strong>
             {createdTeam && (
               <div className="trpg-form__next-actions">
-                <Link to={withOrigin(`/teams/${encodeURIComponent(createdTeam.uuid)}`, fromDashboard ? "/dashboard" : null)}>{t("createTeam.next.openTeam")}</Link>
+                <Link to={withOrigin(`/teams/${encodeURIComponent(createdTeam.uuid)}`, fromDashboard)}>{t("createTeam.next.openTeam")}</Link>
                 <button type="button" onClick={() => { setCreatedTeam(null); setStatus(null); nameInput.current?.focus(); }}>{t("createTeam.next.createAnother")}</button>
                 <Link to="/teams">{t("createTeam.next.returnTeams")}</Link>
               </div>

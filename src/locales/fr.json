@@ -1,5 +1,81 @@
 {
+  "mobile": {
+    "home": {
+      "eyebrow": "Compagnon de campagne",
+      "title": "La Clairière des Compagnons",
+      "description": "Retrouve ta compagnie et tes outils de jeu au coin du feu.",
+      "enter": "Rejoindre le camp"
+    },
+    "login": {
+      "description": "Reprends ta place autour du feu.",
+      "showPassword": "Afficher le mot de passe",
+      "hidePassword": "Masquer le mot de passe"
+    },
+    "navigation": {
+      "label": "Navigation de campagne",
+      "camp": "Camp",
+      "sheet": "Fiche",
+      "tools": "Outils",
+      "toolsTitle": "Outils de campagne"
+    },
+    "sheet": {
+      "sections": "Rubriques de la fiche",
+      "combat": "Combat"
+    },
+    "light": {
+      "title": "Mots de lumière",
+      "lexicon": "Lexique",
+      "page": "Page {{number}} sur {{total}}"
+    },
+    "deck": {
+      "title": "Deck Hearthstone",
+      "play": "En jeu",
+      "options": "Options du deck",
+      "remaining": "Dans la pioche",
+      "hand": "En main",
+      "draw": "Piocher une carte",
+      "total": "Total"
+    }
+  },
+  "quiver": {
+    "title": "Carquois",
+    "settings": {
+      "activationFor": "Carquois de {{name}}",
+      "active": "Activé",
+      "inactive": "Désactivé",
+      "updated": "Réglage du carquois enregistré.",
+      "updateFailed": "Impossible d’enregistrer le réglage du carquois."
+    },
+    "draw": "Flèches dans l’ordre du tirage",
+    "next": "Prochaine flèche",
+    "reserve": "Réserve",
+    "emptyReserve": "Aucune flèche en réserve.",
+    "shootNext": "Tirer la prochaine",
+    "reserveNext": "Mettre en réserve",
+    "shootReserved": "Tirer la flèche en réserve",
+    "lastShot": "Dernière flèche tirée · {{arrow}}",
+    "loadError": "Le carquois n’a pas pu être chargé.",
+    "actionError": "Le résultat de l’action a changé ou n’a pas pu être confirmé. Vérifie le carquois avant de rejouer.",
+    "retry": "Réessayer",
+    "arrows": {
+      "bear": { "name": "Ours", "effect": "Assomme un adversaire ou produit un lourd impact contondant et bruyant." },
+      "wolf": { "name": "Loup", "effect": "Déchire la cible comme une morsure et provoque un saignement." },
+      "owl": { "name": "Chouette", "effect": "Transperce les cieux et illumine les recoins sombres." },
+      "viper": { "name": "Vipère", "effect": "Empoisonne la cible et l’incapacite." }
+    }
+  },
   "lightBook": {
+    "starterWords": {
+      "label": "Propositions de lexique",
+      "choose": "Préremplir un mot",
+      "Lumar": { "meaning": "Lumière", "description": "Faire naître ou intensifier une lumière. Éclairer un lieu obscur ou guider une personne." },
+      "Tuthel": { "meaning": "Protection", "description": "Garder, abriter ou préserver. Protéger un allié, un objet ou un lieu." },
+      "Vithar": { "meaning": "Vie", "description": "Éveiller ou soutenir la vitalité. Raviver une personne épuisée ou amorcer une guérison." },
+      "Verath": { "meaning": "Vérité", "description": "Révéler une vérité ou rendre perceptible ce qui était dissimulé." },
+      "Aurath": { "meaning": "Aurore", "description": "Marquer un commencement ou ouvrir la voie à un renouveau." },
+      "Vinkhar": { "meaning": "Lien", "description": "Nouer, renforcer ou révéler un lien. Peut évoquer une union, un serment ou une attache." },
+      "Forthar": { "meaning": "Force", "description": "Renforcer l’impact d’un coup ou augmenter momentanément la puissance physique d’un allié." }
+    },
     "title": "Livre saint",
     "knownWords": "Mots connus",
     "noKnownWords": "Aucun mot débloqué.",
@@ -12,12 +88,15 @@
     "createWord": "Créer le mot",
     "unlockWord": "Débloquer pour ce personnage",
     "wordCreated": "Mot créé dans le catalogue.",
+    "savingWord": "Enregistrement…",
+    "wordUpdated": "{{word}} a été modifié.",
     "wordUnlocked": "Mot débloqué pour ce personnage.",
     "retry": "Réessayer",
     "errors": {
       "load": "Le Livre saint est temporairement indisponible.",
       "catalogue": "Impossible de charger les mots de pouvoir.",
       "create": "Impossible de créer ce mot.",
+      "update": "Impossible d’enregistrer ce mot.",
       "duplicate": "Ce mot existe déjà.",
       "unlock": "Impossible de débloquer ce mot.",
       "characters": "Impossible de charger les personnages."
@@ -641,6 +720,46 @@
     }
   },
   "dashboard": {
+    "workspace": {
+      "title": "Espace MJ",
+      "sections": "Administration",
+      "sectionsLong": { "characters": "Personnages", "accounts": "Comptes", "catalogues": "Catalogues" },
+      "sectionsShort": { "characters": "Persos", "accounts": "Comptes", "catalogues": "Catalogues" },
+      "newCharacterShort": "Nouveau",
+      "findCharacter": "Chercher un personnage ou un compte",
+      "characterFilters": "Filtres des personnages",
+      "filters": { "all": "Tous", "unassigned": "Sans compte", "quiver": "Carquois actif" },
+      "characterCount_one": "{{count}} personnage",
+      "characterCount_other": "{{count}} personnages",
+      "noCharacters": "Aucun personnage ne correspond.",
+      "attachedAccount": "Compte rattaché",
+      "modules": "Modules",
+      "saving": "Enregistrement…",
+      "enabled": "Activé",
+      "disabled": "Désactivé",
+      "openSheet": "Ouvrir la fiche",
+      "editSheet": "Éditer en MJ",
+      "exitEdit": "Quitter l’édition MJ",
+      "moreSlots": "Ajouter un emplacement",
+      "fewerSlots": "Retirer un emplacement",
+      "showKnownWords": "Voir les mots connus",
+      "findAccount": "Chercher un compte",
+      "noAccounts": "Aucun compte ne correspond.",
+      "manageAccount": "Gérer",
+      "manageAccountFor": "Gérer le compte {{username}}",
+      "ownedCharacters": "Personnages rattachés · {{names}}",
+      "confirmRole": "Attribuer le rôle {{role}} au compte {{username}} ?",
+      "confirm": "Confirmer",
+      "close": "Fermer",
+      "newWord": "Nouveau mot",
+      "openLexicon": "Ouvrir le lexique",
+      "findWord": "Chercher un mot",
+      "noWords": "Aucun mot ne correspond.",
+      "unlock": "Débloquer",
+      "unlockNamed": "Débloquer {{word}}",
+      "editWordNamed": "Modifier {{word}}",
+      "manageTeams": "Gérer les compagnies"
+    },
     "title": "Dashboard admin",
     "subtitle": "Gerez les comptes, les roles et les personnages de la table.",
     "manageCharacters": "Gerer les personnages",

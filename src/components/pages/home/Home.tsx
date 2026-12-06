@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router";
 import { useAuth } from "../../../auth/useAuth";
 import { publicApiOptions } from "../../../services/api";
 import { systemHealth } from "../../../api/generated/sdk.gen";
+import useMobileLayout from "../../mobile/useMobileLayout";
 import PortalFrame from "./PortalFrame";
 import useTimeOfDay from "./useTimeOfDay";
 import "./home.scss";
@@ -42,6 +43,7 @@ function useServerStatus() {
 }
 
 export default function Home() {
+  const mobile = useMobileLayout();
   const status = useServerStatus();
   const { t } = useTranslation();
   const { isAuthenticated, isInitializing, logout, user } = useAuth();
@@ -62,6 +64,10 @@ export default function Home() {
     <main className={`portal-home portal-home--${timeOfDay}`} aria-label={t("home.title")}>
       <div className="portal-home__backdrop" aria-hidden="true" />
       <header className="portal-home__header">
+        {mobile && <div className="portal-home__mobile-brand">
+          <img src="/app-icons/chroniques.svg" alt="" width="34" height="34" />
+          <span>Chroniques</span>
+        </div>}
         <div className="portal-home__account">
           {isAuthenticated && (
             <Link to="/light-words" aria-label={t("lightBook.catalogue.title")} title={t("lightBook.catalogue.title")}>
@@ -86,8 +92,8 @@ export default function Home() {
         </div>
       </header>
 
-      <section className="portal-home__stage" aria-label={t("home.portal.enter")}>
-        <div className="portal-home__scene" aria-hidden="true">
+      <section className="portal-home__stage" aria-label={t(mobile ? "mobile.home.title" : "home.portal.enter")}>
+        {!mobile && <div className="portal-home__scene" aria-hidden="true">
           <svg className="portal-home__world" viewBox="0 0 900 1040" focusable="false">
             <defs>
               <clipPath id={apertureId}>
@@ -105,12 +111,17 @@ export default function Home() {
             </g>
           </svg>
           <PortalFrame />
-        </div>
+        </div>}
 
         <div className="portal-home__content">
+          {mobile && <div className="portal-home__mobile-intro">
+            <p>{t("mobile.home.eyebrow")}</p>
+            <h1>{t("mobile.home.title")}</h1>
+            <p>{t("mobile.home.description")}</p>
+          </div>}
           <div className="portal-home__entrance">
             <Link className="portal-home__enter" to={isAuthenticated ? "/teams" : "/login"}>
-              {t("home.portal.enter")}
+              {t(mobile ? "mobile.home.enter" : "home.portal.enter")}
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
             {!isInitializing && !isAuthenticated && (

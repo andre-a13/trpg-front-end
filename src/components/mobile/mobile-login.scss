@@ -1,0 +1,88 @@
+.auth-page--login {
+  .auth-form__password-field { display: grid; gap: .4rem; }
+  .auth-form__password { position: relative; }
+  .auth-form__password input { padding-inline-end: 48px; }
+  .auth-form__password button {
+    position: absolute;
+    inset: 1px 1px 1px auto;
+    width: 44px;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+  }
+}
+
+@media (max-width: 700px) {
+  .auth-page.auth-page--login {
+    display: grid;
+    grid-template-columns: minmax(0, 420px);
+    justify-content: center;
+    align-content: center;
+    gap: 18px;
+    min-height: 100dvh;
+    padding: max(76px, calc(env(safe-area-inset-top, 0px) + 60px)) var(--mobile-gutter) max(25px, env(safe-area-inset-bottom, 0px));
+    background:
+      linear-gradient(180deg, #0e181145, #101b13b8 30%, #101b13 65%),
+      #101b13 url("/assets/clairiere-des-compagnons.webp") top center / auto 66% no-repeat;
+    color: var(--mobile-paper);
+
+    .mobile-login__eyebrow {
+      margin: 0 0 8px;
+      color: var(--mobile-gold);
+      font-size: .72rem;
+      font-weight: 750;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .campfire-home-button {
+      top: max(8px, env(safe-area-inset-top, 0px));
+      left: var(--mobile-gutter);
+      right: auto;
+      width: 44px;
+      height: 44px;
+    }
+
+    .auth-page__hero { min-height: 0; padding: 0 3px; }
+    .auth-page__hero h1 { font: 2.45rem/1 var(--mobile-serif); }
+    .auth-page__hero p:last-child { margin: 8px 0 0; }
+    .auth-panel { min-height: 0; padding: 0; background: transparent; color: inherit; }
+    .auth-form {
+      gap: 12px;
+      padding: 16px;
+      border: 1px solid #68644a;
+      border-radius: 13px;
+      background: #17241df2;
+      box-shadow: 0 12px 30px #0004;
+    }
+    .auth-form label { color: var(--mobile-paper); }
+    .auth-form input {
+      min-height: 46px;
+      border-color: #74765e;
+      background: var(--mobile-forest-deep);
+      color: var(--mobile-paper);
+      font-size: 16px;
+    }
+    .auth-form button[type="submit"] {
+      min-height: 49px;
+      background: var(--mobile-copper-fill);
+      color: #21190f;
+    }
+    .auth-panel__switch {
+      margin: 9px 0 0;
+      padding: 0;
+      color: var(--mobile-muted);
+      font-size: .86rem;
+      text-align: center;
+    }
+    .auth-panel__switch a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--mobile-gold);
+    }
+    .auth-panel__message--error { background: #482a23; color: #ffdbc8; }
+    :is(input, button, a):focus-visible { outline: 2px solid #ffdb9c; outline-offset: 2px; }
+  }
+}

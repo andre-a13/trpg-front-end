@@ -38,6 +38,8 @@ export interface HpBadgeProps {
 
   /** Decrease current HP (parent handles clamping) */
   onDecreaseHp?: () => void;
+  inlineControls?: boolean;
+  pending?: boolean;
 }
 
 /**
@@ -58,23 +60,20 @@ const HpBadge: React.FC<HpBadgeProps> = ({
   style,
   onIncreaseHp,
   onDecreaseHp,
+  inlineControls = false,
+  pending = false,
 }) => {
   const { t } = useTranslation();
   const [isPopupOpen, setIsPopupOpen] = React.useState(false);
 
-  // Local HP state for optimistic updates; sync to prop changes
-  const [localHp, setLocalHp] = React.useState<number>(currentHp);
-
-  React.useEffect(() => {
-    setLocalHp(currentHp);
-  }, [currentHp]);
-
-  const clampHp = (v: number) => Math.max(0, Math.min(v, maxHp));
-
   const hasControls = Boolean(onIncreaseHp || onDecreaseHp);
-
-  // Computed accessibility label (uses local state)
-  const a11y = ariaLabel ?? `${label} ${localHp} / ${maxHp}`;
+  const a11y = ariaLabel ?? `${label} ${currentHp} / ${maxHp}`;
+  const meterValue = maxHp > 0 ? Math.max(0, Math.min(currentHp / maxHp, 1)) : 0;
+  const buttons = {
+    minus: { onClick: onDecreaseHp, label: t("characterCard.hp.decrease"), text: "−" },
+    plus: { onClick: onIncreaseHp, label: t("characterCard.hp.increase"), text: "+" },
+  };
+  const order = inlineControls ? ["minus", "plus"] as const : ["plus", "minus"] as const;
 
   // Inline style uniquement pour la position dynamique
   const containerStyle: React.CSSProperties = {
@@ -113,52 +112,43 @@ const HpBadge: React.FC<HpBadgeProps> = ({
         <span className="hp-badge__value">
           <span className="hp-badge__label">{label}</span>
           <span className="hp-badge__number">
-            {localHp} / {maxHp}
+            {currentHp} / {maxHp}
           </span>
         </span>
 
+        {inlineControls && (
+          <progress className="hp-badge__meter" aria-hidden="true" value={meterValue} max={1} />
+        )}
+
         {hasControls && (
           <>
-            <button
+            {!inlineControls && <button
               type="button"
               className="hp-badge__toggle"
               onClick={togglePopup}
               aria-label={isPopupOpen ? t("characterCard.hp.closeControls") : t("characterCard.hp.openControls")}
             >
               ±
-            </button>
+            </button>}
 
-            {isPopupOpen && (
+            {(inlineControls || isPopupOpen) && (
               <div
-                className="hp-badge__popup"
+                className={inlineControls ? "hp-badge__inline-controls" : "hp-badge__popup"}
                 role="group"
                 aria-label={t("characterCard.hp.controls")}
               >
-                <button
-                  type="button"
-                  className="hp-badge__popup-btn hp-badge__popup-btn--plus"
-                  onClick={() => {
-                    setLocalHp((h) => clampHp(h + 1));
-                    onIncreaseHp?.();
-                  }}
-                  disabled={!onIncreaseHp}
-                  aria-label={t("characterCard.hp.increase")}
-                >
-                  +
-                </button>
-                <button
-                  type="button"
-                  className="hp-badge__popup-btn hp-badge__popup-btn--minus"
-                  onClick={() => {
-                    setLocalHp((h) => clampHp(h - 1));
-                    onDecreaseHp?.();
-                  }}
-                  disabled={!onDecreaseHp}
-                  aria-label={t("characterCard.hp.decrease")}
-                >
-                  -
-                </button>
-
+                {order.map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={`hp-badge__popup-btn hp-badge__popup-btn--${key}`}
+                    onClick={buttons[key].onClick}
+                    disabled={pending || !buttons[key].onClick || (key === "minus" && currentHp <= 0)}
+                    aria-label={buttons[key].label}
+                  >
+                    {buttons[key].text}
+                  </button>
+                ))}
               </div>
             )}
           </>

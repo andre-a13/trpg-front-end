@@ -98,3 +98,19 @@ it("lets the MJ create a global word and unlock it for the chosen character", as
   expect(await screen.findByText("Mot débloqué pour ce personnage.")).toBeVisible();
   expect(api.unlockWord).toHaveBeenCalledWith("practitioner", dawn.id);
 });
+
+it("lets the MJ review a glossary suggestion before creating the word", async () => {
+  api.role = "admin";
+  api.listWords.mockResolvedValue([{ id: 8, name: "LUMAR", description: "" }]);
+  api.characters.mockResolvedValue([]);
+  renderCatalogue();
+
+  fireEvent.click(await screen.findByText("Gérer les mots de pouvoir"));
+  expect(screen.queryByRole("option", { name: /Lumar ·/i })).not.toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Propositions de lexique"), { target: { value: "Forthar" } });
+  expect(screen.getByLabelText("Mot de pouvoir", { selector: "input" })).toHaveValue("Forthar");
+  expect(screen.getByRole("textbox", { name: /description/i })).toHaveValue(
+    "Force. Renforcer l’impact d’un coup ou augmenter momentanément la puissance physique d’un allié.",
+  );
+  expect(api.createWord).not.toHaveBeenCalled();
+});

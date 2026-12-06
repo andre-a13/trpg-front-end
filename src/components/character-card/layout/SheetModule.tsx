@@ -25,6 +25,8 @@ interface SheetModuleProps {
     onBringToFront: (id: ModuleId) => void;
     onLayoutChange: (id: ModuleId, patch: Partial<ModuleLayout>) => void;
     editable?: boolean;
+    stacked?: boolean;
+    hidden?: boolean;
 }
 
 const clamp = (value: number, min: number, max: number) => {
@@ -48,12 +50,15 @@ export const SheetModule: React.FC<SheetModuleProps> = ({
     onBringToFront,
     onLayoutChange,
     editable = false,
+    stacked = false,
+    hidden = false,
 }) => {
     const { t } = useTranslation();
     const moduleRef = React.useRef<HTMLElement | null>(null);
     const dragStateRef = React.useRef<DragState | null>(null);
-    const [isFullscreen, setIsFullscreen] = React.useState(false);
-    const isCollapsed = layout.minimized && !isFullscreen;
+    const [fullscreen, setIsFullscreen] = React.useState(false);
+    const isFullscreen = fullscreen && !stacked;
+    const isCollapsed = layout.minimized && !isFullscreen && !stacked;
 
     const getWorkbenchSize = React.useCallback(() => ({
         width: workbenchRef.current?.clientWidth ?? 1280,
@@ -80,7 +85,7 @@ export const SheetModule: React.FC<SheetModuleProps> = ({
     }, [isFullscreen]);
 
     React.useLayoutEffect(() => {
-        if (isFullscreen) return;
+        if (isFullscreen || stacked) return;
 
         const syncHorizontalBounds = () => {
             const workbenchWidth = workbenchRef.current?.clientWidth;
@@ -113,6 +118,7 @@ export const SheetModule: React.FC<SheetModuleProps> = ({
         layout.width,
         layout.x,
         onLayoutChange,
+        stacked,
         workbenchRef,
     ]);
 
@@ -216,8 +222,9 @@ export const SheetModule: React.FC<SheetModuleProps> = ({
                 ref={moduleRef}
                 id={id}
                 tabIndex={-1}
+                hidden={hidden}
                 className={`ccard-module ccard-module--${id} ${editable ? "is-editable" : ""} ${isCollapsed ? "is-minimized" : ""} ${isFullscreen ? "is-fullscreen" : ""} ${className ?? ""}`}
-                style={isFullscreen ? { zIndex: 1001 } : {
+                style={stacked ? undefined : isFullscreen ? { zIndex: 1001 } : {
                     left: layout.x,
                     top: layout.y,
                     width: layout.width,
@@ -227,7 +234,7 @@ export const SheetModule: React.FC<SheetModuleProps> = ({
                 aria-label={title}
                 role={isFullscreen ? "dialog" : undefined}
                 aria-modal={isFullscreen ? true : undefined}
-                onPointerDown={() => onBringToFront(id)}
+                onPointerDown={stacked ? undefined : () => onBringToFront(id)}
                 onPointerMove={updateInteraction}
                 onPointerUp={endInteraction}
                 onPointerCancel={endInteraction}
@@ -263,7 +270,7 @@ export const SheetModule: React.FC<SheetModuleProps> = ({
                             )}
                         </button>
                     )}
-                    <button
+                    {!stacked && <button
                         type="button"
                         className="ccard-moduleFullscreen"
                         aria-label={isFullscreen ? t("characterCard.moduleActions.exitFullscreen", { title }) : t("characterCard.moduleActions.enterFullscreen", { title })}
@@ -276,7 +283,7 @@ export const SheetModule: React.FC<SheetModuleProps> = ({
                         ) : (
                             <Maximize2 size={15} strokeWidth={2.2} aria-hidden="true" />
                         )}
-                    </button>
+                    </button>}
                 </header>
                 <div className="ccard-moduleBody" aria-hidden={isCollapsed}>
                     {children}

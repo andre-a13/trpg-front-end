@@ -1,4 +1,4 @@
-export const MODULE_IDS = ["identity", "portrait", "stats", "skills", "inventory", "notes", "deck", "inventions", "light-book"] as const;
+export const MODULE_IDS = ["identity", "portrait", "stats", "skills", "inventory", "notes", "deck", "inventions", "light-book", "quiver"] as const;
 
 export type FixedModuleId = typeof MODULE_IDS[number];
 export type ModuleId = FixedModuleId | `inventory-category:${number}`;
@@ -24,6 +24,7 @@ const fixedDefaults = (): Record<FixedModuleId, ModuleLayout> => ({
     deck: { x: 512, y: 920, width: 440, height: 520, z: 7, minimized: false },
     inventions: { x: 28, y: 1010, width: 446, height: 400, z: 8, minimized: false },
     "light-book": { x: 28, y: 1450, width: 446, height: 220, z: 9, minimized: false },
+    quiver: { x: 28, y: 1700, width: 446, height: 420, z: 10, minimized: false },
 });
 
 export const createDefaultDynamicLayout = (index: number): ModuleLayout => ({
@@ -31,7 +32,7 @@ export const createDefaultDynamicLayout = (index: number): ModuleLayout => ({
     y: 1500 + (index * 48),
     width: 392,
     height: 360,
-    z: 10 + index,
+    z: MODULE_IDS.length + 1 + index,
     minimized: false,
 });
 
@@ -78,7 +79,11 @@ export const ensureLayoutModules = (
     const nextLayout: CharacterSheetLayout = {};
 
     Object.entries(defaults).forEach(([id, fallback]) => {
-        nextLayout[id] = readLayoutItem(layout[id], fallback);
+        const module = readLayoutItem(layout[id], fallback);
+        // The previous default quiver position occupied the invention module's slot.
+        const oldQuiverPosition = id === "quiver"
+            && module.y === 1010 && module.x === 28 && module.width === 446 && module.height === 420;
+        nextLayout[id] = oldQuiverPosition ? { ...module, y: fallback.y } : module;
     });
 
     return nextLayout;

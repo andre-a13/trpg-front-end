@@ -27,6 +27,8 @@ export const useCharacterCardState = ({
     const [primarySkills, setPrimarySkills] = React.useState<string[]>(character.skillsPrimary ?? []);
     const [secondarySkills, setSecondarySkills] = React.useState<string[]>(character.skillsSecondary ?? []);
     const [currentHp, setCurrentHp] = React.useState(character.current_hp);
+    const [isHpUpdating, setIsHpUpdating] = React.useState(false);
+    const hpUpdating = React.useRef(false);
     const [bonusHealth, setBonusHealth] = React.useState(character.bonusHealth ?? 0);
     const [localPortraitUrl, setLocalPortraitUrl] = React.useState(character.portraitUrl ?? portraitUrl ?? "");
     const [localBackgroundUrl, setLocalBackgroundUrl] = React.useState(character.backgroundUrl ?? "");
@@ -162,75 +164,30 @@ export const useCharacterCardState = ({
         saveSecondarySkills(updatedSkills);
     };
 
-    const updateHp = async (nextHp: number) => {
-        const clampedHp = Math.max(0, Math.min(nextHp, maxHp));
-        if (clampedHp === currentHp) return;
+    const adjustHp = async (step: -1 | 1) => {
+        if (hpUpdating.current) return;
+        const changesBonus = step > 0 ? currentHp >= maxHp : bonusHealth > 0 && currentHp > baseMaxHp;
+        const nextHp = changesBonus ? currentHp + step : Math.max(0, Math.min(currentHp + step, maxHp));
+        if (nextHp === currentHp) return;
 
-        const previousHp = currentHp;
-        setCurrentHp(clampedHp);
-        markUnsaved();
-
-        try {
-            await runSave(() => characterService.patch(character.slug, { current_hp: clampedHp }));
-        } catch (error) {
-            console.error("Failed to update HP:", error);
-            setCurrentHp(previousHp);
-        }
-    };
-
-    const increaseHp = async () => {
-        if (currentHp < maxHp) {
-            updateHp(currentHp + 1);
-            return;
-        }
-
-        const previousHp = currentHp;
-        const previousBonusHealth = bonusHealth;
-        const nextHp = currentHp + 1;
-        const nextBonusHealth = bonusHealth + 1;
-
+        hpUpdating.current = true;
+        setIsHpUpdating(true);
+        const nextBonusHealth = changesBonus ? bonusHealth + step : bonusHealth;
         setCurrentHp(nextHp);
         setBonusHealth(nextBonusHealth);
         markUnsaved();
 
         try {
-            await runSave(() => characterService.patch(character.slug, {
-                bonusHealth: nextBonusHealth,
-                current_hp: nextHp,
-            }));
+            const patch = changesBonus ? { current_hp: nextHp, bonusHealth: nextBonusHealth } : { current_hp: nextHp };
+            await runSave(() => characterService.patch(character.slug, patch));
         } catch (error) {
-            console.error("Failed to update bonus health:", error);
-            setCurrentHp(previousHp);
-            setBonusHealth(previousBonusHealth);
+            console.error("Failed to update HP:", error);
+            setCurrentHp(currentHp);
+            setBonusHealth(bonusHealth);
+        } finally {
+            hpUpdating.current = false;
+            setIsHpUpdating(false);
         }
-    };
-
-    const decreaseHp = async () => {
-        if (bonusHealth > 0 && currentHp > baseMaxHp) {
-            const previousHp = currentHp;
-            const previousBonusHealth = bonusHealth;
-            const nextHp = currentHp - 1;
-            const nextBonusHealth = bonusHealth - 1;
-
-            setCurrentHp(nextHp);
-            setBonusHealth(nextBonusHealth);
-            markUnsaved();
-
-            try {
-                await runSave(() => characterService.patch(character.slug, {
-                    bonusHealth: nextBonusHealth,
-                    current_hp: nextHp,
-                }));
-            } catch (error) {
-                console.error("Failed to update bonus health:", error);
-                setCurrentHp(previousHp);
-                setBonusHealth(previousBonusHealth);
-            }
-
-            return;
-        }
-
-        updateHp(currentHp - 1);
     };
 
     const uploadPortrait = async (file: File) => {
@@ -354,8 +311,9 @@ export const useCharacterCardState = ({
         addSecondarySkill,
         deleteSecondarySkill,
         moveSecondarySkill,
-        increaseHp,
-        decreaseHp,
+        increaseHp: () => void adjustHp(1),
+        decreaseHp: () => void adjustHp(-1),
+        isHpUpdating,
         uploadPortrait,
         uploadBackground,
         removeBackground,
