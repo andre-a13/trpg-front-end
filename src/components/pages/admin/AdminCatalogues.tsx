@@ -3,7 +3,7 @@ import { isAxiosError } from "axios";
 import { Plus } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
-import type { LightWordResponse } from "../../../api/generated/types.gen";
+import type { LightWordAdminResponse, LightWordResponse } from "../../../api/generated/types.gen";
 import type Character from "../../../models/character";
 import lightBookService from "../../../services/light-book.service";
 import InventionCatalog from "../../inventions/InventionCatalog";
@@ -38,16 +38,18 @@ function UnlockWord({ word, characters }: { word: LightWordResponse; characters:
 }
 
 function EditWord({ word, onSave, onCancel }: {
-  word: LightWordResponse;
-  onSave: (updated: LightWordResponse) => void;
+  word: LightWordAdminResponse;
+  onSave: (updated: LightWordAdminResponse) => void;
   onCancel: () => void;
 }) {
   const { t } = useTranslation();
   const [name, setName] = useState(word.name);
   const [description, setDescription] = useState(word.description);
+  const [translation, setTranslation] = useState(word.translation ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const changed = name.trim() !== word.name || description.trim() !== word.description;
+  const translationChanged = translation.trim() !== (word.translation ?? "");
+  const changed = name.trim() !== word.name || description.trim() !== word.description || translationChanged;
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -55,7 +57,7 @@ function EditWord({ word, onSave, onCancel }: {
     setSaving(true);
     setError(null);
     try {
-      onSave(await lightBookService.updateWord(word.id, name, description));
+      onSave(await lightBookService.updateWord(word.id, name, description, translationChanged ? translation : undefined));
     } catch (cause) {
       const duplicate = isAxiosError(cause) && cause.response?.status === 409;
       setError(duplicate ? "lightBook.errors.duplicate" : "lightBook.errors.update");
@@ -68,6 +70,10 @@ function EditWord({ word, onSave, onCancel }: {
       <label>{t("lightBook.wordName")}
         <input autoFocus required maxLength={200} disabled={saving} value={name}
           onChange={(event) => { setName(event.target.value); setError(null); }} />
+      </label>
+      <label>{t("lightBook.wordTranslation")}
+        <input maxLength={120} disabled={saving} value={translation}
+          onChange={(event) => { setTranslation(event.target.value); setError(null); }} />
       </label>
       <label>{t("lightBook.wordDescription")}
         <textarea maxLength={2000} rows={3} disabled={saving} value={description}
@@ -89,7 +95,7 @@ function EditWord({ word, onSave, onCancel }: {
 function AdminLightCatalogue({ characters }: { characters: Character[] }) {
   const { t } = useTranslation();
   const { pathname, search } = useLocation();
-  const [words, setWords] = useState<LightWordResponse[] | null>(null);
+  const [words, setWords] = useState<LightWordAdminResponse[] | null>(null);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState("");
@@ -102,7 +108,10 @@ function AdminLightCatalogue({ characters }: { characters: Character[] }) {
   useEffect(() => {
     const request = new AbortController();
     lightBookService.listWords(request.signal).then((values) => {
-      if (!request.signal.aborted) setWords(values.filter((word) => word !== null));
+      if (!request.signal.aborted) setWords(values.filter((word) => word !== null).map((word) => ({
+        ...word,
+        translation: "translation" in word ? word.translation : null,
+      })));
     }).catch(() => {
       if (!request.signal.aborted) setError(true);
     });
@@ -122,7 +131,7 @@ function AdminLightCatalogue({ characters }: { characters: Character[] }) {
 
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const matches = words.filter((word) => word.id === editingWord
-    || `${word.name} ${word.description}`.toLocaleLowerCase().includes(normalizedQuery));
+    || `${word.name} ${word.translation ?? ""} ${word.description}`.toLocaleLowerCase().includes(normalizedQuery));
   return (
     <>
       <div className="admin-sheet-actions">
@@ -146,7 +155,15 @@ function AdminLightCatalogue({ characters }: { characters: Character[] }) {
           {matches.map((word) => (
             <li key={word.id} className="admin-record">
               <div className="admin-record__header">
-                <div><strong>{word.name}</strong>{word.description && <small>{word.description}</small>}</div>
+                <div>
+                  <span className="admin-word-title">
+                    <strong>{word.name}</strong>
+                    {word.translation && <span className="admin-chip admin-word-translation" title={t("lightBook.wordTranslation")}>
+                      {word.translation}
+                    </span>}
+                  </span>
+                  {word.description && <small>{word.description}</small>}
+                </div>
                 <span className="admin-record__actions">
                   <button type="button" className="admin-secondary" aria-expanded={editingWord === word.id}
                     aria-label={t("dashboard.workspace.editWordNamed", { word: word.name })} disabled={editingWord !== null}

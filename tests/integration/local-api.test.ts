@@ -137,14 +137,17 @@ describe("generated frontend SDK against a real isolated FastAPI server", () => 
     expect(await lightBook.listWords()).toEqual([]);
     expect(await lightBook.setSlots(slug, 3)).toEqual({ slotCount: 3 });
     expect((await lightBook.listSettings())[hero.id]).toEqual({ slotCount: 3 });
-    const dawn = await lightBook.createWord("Aurore", "Une lueur à l’horizon");
+    const dawn = await lightBook.createWord("Aurore", "Une lueur à l'horizon", "Renouveau");
+    const publicDawn = { id: dawn.id, name: dawn.name, description: dawn.description };
     const shield = await lightBook.createWord("Garde", "");
     await lightBook.unlockWord(slug, dawn.id);
     expect(await lightBook.listWords()).toEqual([dawn, shield]);
+    expect(dawn.translation).toBe("Renouveau");
     try {
       await login(credentials);
-      expect(await lightBook.listWords()).toEqual([dawn, null]);
-      expect(await lightBook.get(slug)).toEqual({ slotCount: 3, words: [dawn] });
+      expect(await lightBook.listWords()).toEqual([publicDawn, null]);
+      expect(await lightBook.get(slug)).toEqual({ slotCount: 3, words: [publicDawn] });
+      await expect(lightBook.listPresets("fr")).rejects.toMatchObject({ response: { status: 403 } });
       await expect(lightBook.unlockWord(slug, shield.id)).rejects.toMatchObject({ response: { status: 403 } });
     } finally {
       await login();

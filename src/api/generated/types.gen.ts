@@ -1406,6 +1406,28 @@ export type LightBookSettingsUpdate = {
 };
 
 /**
+ * LightWordAdminResponse
+ */
+export type LightWordAdminResponse = {
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Translation
+     */
+    translation: string | null;
+};
+
+/**
  * LightWordCreate
  */
 export type LightWordCreate = {
@@ -1417,6 +1439,28 @@ export type LightWordCreate = {
      * Name
      */
     name: string;
+    /**
+     * Translation
+     */
+    translation?: string | null;
+};
+
+/**
+ * LightWordPreset
+ */
+export type LightWordPreset = {
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Translation
+     */
+    translation: string;
 };
 
 /**
@@ -1449,6 +1493,10 @@ export type LightWordUpdate = {
      * Name
      */
     name: string;
+    /**
+     * Translation
+     */
+    translation?: string | null;
 };
 
 /**
@@ -3584,6 +3632,46 @@ export type LightBooksListSettingsResponses = {
 
 export type LightBooksListSettingsResponse = LightBooksListSettingsResponses[keyof LightBooksListSettingsResponses];
 
+export type LightWordsListPresetsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Locale
+         */
+        locale?: 'fr' | 'en';
+    };
+    url: '/light/word-presets';
+};
+
+export type LightWordsListPresetsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ApiError;
+    /**
+     * Forbidden
+     */
+    403: ApiError;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type LightWordsListPresetsError = LightWordsListPresetsErrors[keyof LightWordsListPresetsErrors];
+
+export type LightWordsListPresetsResponses = {
+    /**
+     * Response Lightwordslistpresets
+     *
+     * Successful Response
+     */
+    200: Array<LightWordPreset>;
+};
+
+export type LightWordsListPresetsResponse = LightWordsListPresetsResponses[keyof LightWordsListPresetsResponses];
+
 export type LightWordsListData = {
     body?: never;
     path?: never;
@@ -3606,7 +3694,7 @@ export type LightWordsListResponses = {
      *
      * Successful Response
      */
-    200: Array<LightWordResponse | null>;
+    200: Array<LightWordAdminResponse | LightWordResponse | null>;
 };
 
 export type LightWordsListResponse = LightWordsListResponses[keyof LightWordsListResponses];
@@ -3643,7 +3731,7 @@ export type LightWordsCreateResponses = {
     /**
      * Successful Response
      */
-    201: LightWordResponse;
+    201: LightWordAdminResponse;
 };
 
 export type LightWordsCreateResponse = LightWordsCreateResponses[keyof LightWordsCreateResponses];
@@ -3689,7 +3777,7 @@ export type LightWordsUpdateResponses = {
     /**
      * Successful Response
      */
-    200: LightWordResponse;
+    200: LightWordAdminResponse;
 };
 
 export type LightWordsUpdateResponse = LightWordsUpdateResponses[keyof LightWordsUpdateResponses];

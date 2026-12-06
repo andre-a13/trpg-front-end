@@ -68,19 +68,14 @@
     "starterWords": {
       "label": "Suggested glossary entries",
       "choose": "Prefill a word",
-      "Lumar": { "meaning": "Light", "description": "Kindle or intensify a light. Illuminate a dark place or guide someone." },
-      "Tuthel": { "meaning": "Protection", "description": "Guard, shelter or preserve. Protect an ally, object or place." },
-      "Vithar": { "meaning": "Life", "description": "Awaken or sustain vitality. Revive someone who is exhausted or begin healing." },
-      "Verath": { "meaning": "Truth", "description": "Reveal a truth or make something hidden perceptible." },
-      "Aurath": { "meaning": "Dawn", "description": "Mark a beginning or open the way to renewal." },
-      "Vinkhar": { "meaning": "Bond", "description": "Make, strengthen, or reveal a bond, union, oath, or attachment." },
-      "Forthar": { "meaning": "Strength", "description": "Strengthen a blow or briefly increase an ally’s physical power." }
+      "unavailable": "Suggested entries are unavailable."
     },
     "title": "Holy Book",
     "knownWords": "Known words",
     "noKnownWords": "No words unlocked.",
     "manage": "Manage words of power",
     "wordName": "Word of power",
+    "wordTranslation": "GM translation",
     "wordDescription": "Optional description",
     "availableWord": "Word to unlock",
     "chooseWord": "Choose a word",

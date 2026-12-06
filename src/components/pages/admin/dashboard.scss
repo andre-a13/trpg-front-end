@@ -390,6 +390,8 @@
 .admin-records { display: grid; gap: 8px; }
 .admin-record__header { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 .admin-record__header > div { flex: 1 1 142px; min-width: 0; display: grid; gap: 5px; overflow-wrap: anywhere; }
+.admin-word-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.admin-word-translation { max-width: 100%; }
 .admin-record__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .admin-account-detail, .admin-record > .admin-inline-form, .admin-record > .admin-word-edit {
   margin-top: 12px;

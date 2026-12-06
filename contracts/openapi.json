@@ -2638,6 +2638,41 @@
         "title": "LightBookSettingsUpdate",
         "type": "object"
       },
+      "LightWordAdminResponse": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "translation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "translation"
+        ],
+        "title": "LightWordAdminResponse",
+        "type": "object"
+      },
       "LightWordCreate": {
         "properties": {
           "description": {
@@ -2651,12 +2686,51 @@
             "minLength": 1,
             "title": "Name",
             "type": "string"
+          },
+          "translation": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation"
           }
         },
         "required": [
           "name"
         ],
         "title": "LightWordCreate",
+        "type": "object"
+      },
+      "LightWordPreset": {
+        "properties": {
+          "description": {
+            "maxLength": 2000,
+            "title": "Description",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "translation": {
+            "maxLength": 120,
+            "title": "Translation",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "translation"
+        ],
+        "title": "LightWordPreset",
         "type": "object"
       },
       "LightWordResponse": {
@@ -2694,6 +2768,18 @@
             "minLength": 1,
             "title": "Name",
             "type": "string"
+          },
+          "translation": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation"
           }
         },
         "required": [
@@ -6582,6 +6668,82 @@
         ]
       }
     },
+    "/light/word-presets": {
+      "get": {
+        "operationId": "lightWordsListPresets",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "default": "fr",
+              "enum": [
+                "fr",
+                "en"
+              ],
+              "title": "Locale",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LightWordPreset"
+                  },
+                  "title": "Response Lightwordslistpresets",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Light Word Presets",
+        "tags": [
+          "light magic"
+        ]
+      }
+    },
     "/light/words": {
       "get": {
         "operationId": "lightWordsList",
@@ -6592,6 +6754,9 @@
                 "schema": {
                   "items": {
                     "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/LightWordAdminResponse"
+                      },
                       {
                         "$ref": "#/components/schemas/LightWordResponse"
                       },
@@ -6645,7 +6810,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LightWordResponse"
+                  "$ref": "#/components/schemas/LightWordAdminResponse"
                 }
               }
             },
@@ -6734,7 +6899,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LightWordResponse"
+                  "$ref": "#/components/schemas/LightWordAdminResponse"
                 }
               }
             },

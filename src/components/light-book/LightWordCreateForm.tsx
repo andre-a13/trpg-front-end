@@ -1,31 +1,44 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { isAxiosError } from "axios";
 import { useTranslation } from "react-i18next";
-import type { LightWordResponse } from "../../api/generated/types.gen";
+import type { LightWordAdminResponse, LightWordPreset, LightWordResponse } from "../../api/generated/types.gen";
 import lightBookService from "../../services/light-book.service";
 
 type Props = {
   words: LightWordResponse[];
-  onCreate: (word: LightWordResponse) => void;
+  onCreate: (word: LightWordAdminResponse) => void;
 };
 
-const STARTER_WORDS = ["Lumar", "Tuthel", "Vithar", "Verath", "Aurath", "Vinkhar", "Forthar"] as const;
-
 export default function LightWordCreateForm({ words, onCreate }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage?.startsWith("en") ? "en" : "fr";
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [translation, setTranslation] = useState("");
   const [creating, setCreating] = useState(false);
   const [feedback, setFeedback] = useState<{ key: string; error?: boolean } | null>(null);
-  const knownNames = new Set(words.map((word) => word.name.toLowerCase()));
-  const suggestions = STARTER_WORDS.filter((word) => !knownNames.has(word.toLowerCase()));
+  const [presetResult, setPresetResult] = useState<{ locale: string; entries: LightWordPreset[] | null } | null>(null);
 
-  function prefillWord(word: string) {
+  useEffect(() => {
+    const request = new AbortController();
+    lightBookService.listPresets(locale, request.signal).then((entries) => {
+      if (!request.signal.aborted) setPresetResult({ locale, entries });
+    }).catch(() => {
+      if (!request.signal.aborted) setPresetResult({ locale, entries: null });
+    });
+    return () => request.abort();
+  }, [locale]);
+
+  const knownNames = new Set(words.map((word) => word.name.toLowerCase()));
+  const presets = presetResult?.locale === locale ? presetResult.entries : undefined;
+  const suggestions = presets?.filter((word) => !knownNames.has(word.name.toLowerCase())) ?? [];
+
+  function prefillWord(wordName: string) {
+    const word = suggestions.find((entry) => entry.name === wordName);
     if (!word) return;
-    setName(word);
-    const meaning = t(`lightBook.starterWords.${word}.meaning`);
-    const definition = t(`lightBook.starterWords.${word}.description`);
-    setDescription(`${meaning}. ${definition}`);
+    setName(word.name);
+    setTranslation(word.translation);
+    setDescription(word.description);
     setFeedback(null);
   }
 
@@ -35,10 +48,11 @@ export default function LightWordCreateForm({ words, onCreate }: Props) {
     setCreating(true);
     setFeedback(null);
     try {
-      const word = await lightBookService.createWord(name, description);
+      const word = await lightBookService.createWord(name, description, translation);
       onCreate(word);
       setName("");
       setDescription("");
+      setTranslation("");
       setFeedback({ key: "lightBook.wordCreated" });
     } catch (error) {
       const duplicate = isAxiosError(error) && error.response?.status === 409;
@@ -56,12 +70,14 @@ export default function LightWordCreateForm({ words, onCreate }: Props) {
           <select value="" disabled={creating} onChange={(event) => prefillWord(event.target.value)}>
             <option value="">{t("lightBook.starterWords.choose")}</option>
             {suggestions.map((word) => (
-              <option key={word} value={word}>{word} · {t(`lightBook.starterWords.${word}.meaning`)}</option>
+              <option key={word.name} value={word.name}>{word.name} · {word.translation}</option>
             ))}
           </select>
         </label>
       )}
+      {presets === null && <p role="status">{t("lightBook.starterWords.unavailable")}</p>}
       <label>{t("lightBook.wordName")}<input required maxLength={200} disabled={creating} value={name} onChange={(event) => setName(event.target.value)} /></label>
+      <label>{t("lightBook.wordTranslation")}<input maxLength={120} disabled={creating} value={translation} onChange={(event) => setTranslation(event.target.value)} /></label>
       <label>{t("lightBook.wordDescription")}<textarea maxLength={2000} disabled={creating} value={description} onChange={(event) => setDescription(event.target.value)} /></label>
       <button type="submit" disabled={creating || !name.trim()}>{t("lightBook.createWord")}</button>
       {feedback && <p role={feedback.error ? "alert" : "status"}>{t(feedback.key)}</p>}

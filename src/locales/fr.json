@@ -68,19 +68,14 @@
     "starterWords": {
       "label": "Propositions de lexique",
       "choose": "Préremplir un mot",
-      "Lumar": { "meaning": "Lumière", "description": "Faire naître ou intensifier une lumière. Éclairer un lieu obscur ou guider une personne." },
-      "Tuthel": { "meaning": "Protection", "description": "Garder, abriter ou préserver. Protéger un allié, un objet ou un lieu." },
-      "Vithar": { "meaning": "Vie", "description": "Éveiller ou soutenir la vitalité. Raviver une personne épuisée ou amorcer une guérison." },
-      "Verath": { "meaning": "Vérité", "description": "Révéler une vérité ou rendre perceptible ce qui était dissimulé." },
-      "Aurath": { "meaning": "Aurore", "description": "Marquer un commencement ou ouvrir la voie à un renouveau." },
-      "Vinkhar": { "meaning": "Lien", "description": "Nouer, renforcer ou révéler un lien. Peut évoquer une union, un serment ou une attache." },
-      "Forthar": { "meaning": "Force", "description": "Renforcer l’impact d’un coup ou augmenter momentanément la puissance physique d’un allié." }
+      "unavailable": "Les propositions sont indisponibles."
     },
     "title": "Livre saint",
     "knownWords": "Mots connus",
     "noKnownWords": "Aucun mot débloqué.",
     "manage": "Gérer les mots de pouvoir",
     "wordName": "Mot de pouvoir",
+    "wordTranslation": "Traduction MJ",
     "wordDescription": "Description facultative",
     "availableWord": "Mot à débloquer",
     "chooseWord": "Choisir un mot",

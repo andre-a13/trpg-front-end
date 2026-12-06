@@ -7,7 +7,7 @@ import LightWordsCatalogue from "./LightWordsCatalogue";
 
 const api = vi.hoisted(() => ({
   role: "player",
-  listWords: vi.fn(), createWord: vi.fn(), unlockWord: vi.fn(), characters: vi.fn(),
+  listWords: vi.fn(), listPresets: vi.fn(), createWord: vi.fn(), unlockWord: vi.fn(), characters: vi.fn(),
 }));
 vi.mock("../../auth/useAuth", () => ({ useAuth: () => ({ user: { id: 1, role: api.role } }) }));
 vi.mock("../../services/light-book.service", () => ({ default: api }));
@@ -18,6 +18,7 @@ const guard = { id: 2, name: "Garde", description: "Une protection." };
 
 beforeEach(async () => {
   vi.resetAllMocks();
+  api.listPresets.mockResolvedValue([]);
   api.role = "player";
   await i18n.changeLanguage("fr");
 });
@@ -71,6 +72,7 @@ it("preserves known words and masked slots at four entries per page", async () =
   expect(within(second).getByText("Garde")).toBeVisible();
   expect(screen.getAllByText("???")).toHaveLength(6);
   expect(screen.queryByText("Gérer les mots de pouvoir")).not.toBeInTheDocument();
+  expect(api.listPresets).not.toHaveBeenCalled();
 
   fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
   expect(within(screen.getByRole("region", { name: "Page 3" })).getAllByRole("listitem")).toHaveLength(1);
@@ -102,15 +104,19 @@ it("lets the MJ create a global word and unlock it for the chosen character", as
 it("lets the MJ review a glossary suggestion before creating the word", async () => {
   api.role = "admin";
   api.listWords.mockResolvedValue([{ id: 8, name: "LUMAR", description: "" }]);
+  api.listPresets.mockResolvedValue([
+    { name: "Lumar", description: "Faire naître une lumière.", translation: "Lumière" },
+    { name: "Forthar", description: "Renforcer l'impact d'un coup.", translation: "Force" },
+  ]);
   api.characters.mockResolvedValue([]);
   renderCatalogue();
 
   fireEvent.click(await screen.findByText("Gérer les mots de pouvoir"));
-  expect(screen.queryByRole("option", { name: /Lumar ·/i })).not.toBeInTheDocument();
-  fireEvent.change(screen.getByLabelText("Propositions de lexique"), { target: { value: "Forthar" } });
+  const presets = await screen.findByLabelText("Propositions de lexique");
+  expect(within(presets).queryByRole("option", { name: /Lumar/i })).not.toBeInTheDocument();
+  fireEvent.change(presets, { target: { value: "Forthar" } });
   expect(screen.getByLabelText("Mot de pouvoir", { selector: "input" })).toHaveValue("Forthar");
-  expect(screen.getByRole("textbox", { name: /description/i })).toHaveValue(
-    "Force. Renforcer l’impact d’un coup ou augmenter momentanément la puissance physique d’un allié.",
-  );
+  expect(screen.getByRole("textbox", { name: "Traduction MJ" })).toHaveValue("Force");
+  expect(screen.getByRole("textbox", { name: /description/i })).toHaveValue("Renforcer l'impact d'un coup.");
   expect(api.createWord).not.toHaveBeenCalled();
 });
